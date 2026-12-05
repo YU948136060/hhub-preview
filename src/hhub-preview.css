@@ -67,3 +67,24 @@
 .hpv-audio { width: 100%; margin: 8px 0; }
 .hpv-video { display: block; width: 100%; max-height: 70vh; margin: 0 auto; background: #000; }
 .hpv-html { display: block; width: 100%; height: 70vh; border: 1px solid var(--hpv-border); border-radius: 8px; background: #fff; }
+
+.hpv-sub { display: flex; flex-direction: column; gap: 10px; }
+.hpv-sub-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.hpv-sub-title { font-weight: 700; }
+.hpv-sub-badges { display: flex; flex-wrap: wrap; gap: 8px; color: var(--hpv-muted); font-size: 12px; }
+.hpv-sub-badge { padding: 1px 7px; border: 1px solid var(--hpv-border); border-radius: 999px; color: var(--hpv-accent); }
+.hpv-sub-stage { display: flex; align-items: center; justify-content: center; min-height: 120px; padding: 16px; border-radius: 8px; background: #08090b; }
+.hpv-sub-caption { max-width: 100%; color: #fff; font-size: 20px; line-height: 1.5; text-align: center; white-space: pre-line; text-shadow: 0 1px 3px #000; }
+.hpv-sub-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hpv-sub-range { flex: 1 1 220px; min-width: 120px; }
+.hpv-sub-clock { color: var(--hpv-muted); font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.hpv-sub-note { color: var(--hpv-muted); font-size: 12px; }
+.hpv-sub-list { max-height: 36vh; overflow: auto; border-top: 1px solid var(--hpv-border); }
+.hpv-sub-cue { display: flex; gap: 10px; width: 100%; padding: 5px 8px; border: 0; border-bottom: 1px solid rgba(127, 127, 127, .12); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.hpv-sub-cue:hover { background: rgba(127, 127, 127, .08); }
+.hpv-sub-cue.is-active { background: rgba(255, 209, 102, .12); }
+.hpv-sub-time { flex: 0 0 46px; color: var(--hpv-muted); font: 11px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.hpv-sub-text { white-space: pre-line; overflow-wrap: anywhere; font-size: 13px; }
+.hpv-btn { padding: 3px 10px; border: 1px solid var(--hpv-border); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+.hpv-sub-play { padding: 3px 10px; border: 1px solid rgba(255, 209, 102, .55); border-radius: 6px; background: transparent; color: var(--hpv-accent); cursor: pointer; }
+.hpv-sub-speed { padding: 2px 6px; border: 1px solid var(--hpv-border); border-radius: 6px; background: var(--hpv-bg); color: inherit; }

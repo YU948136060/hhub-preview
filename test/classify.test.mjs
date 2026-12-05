@@ -30,6 +30,9 @@ test('文档/结构化/代码分类', () => {
     assert.equal(previewKind('a.rs').kind, 'code');
     assert.equal(previewKind('.env').kind, 'code');
     assert.equal(previewKind('notes.txt').kind, 'text');
+    assert.equal(previewKind('a.srt').kind, 'subtitle');
+    assert.equal(previewKind('a.lrc').kind, 'subtitle');
+    assert.equal(previewKind('a.ass').kind, 'subtitle');
     assert.equal(previewKind('mystery.bin').kind, 'hex');
 });
 

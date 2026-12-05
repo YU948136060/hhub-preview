@@ -1,4 +1,4 @@
-# 格式矩阵（v0.2）
+# 格式矩阵（v0.3）
 
 ## 已内置模块
 
@@ -14,12 +14,14 @@
 | `video` | `viewers/video.js` | 原生 `<video controls>` + blob URL；类型按扩展名补 | 浏览器 |
 | `html` | `viewers/html.js` | `iframe sandbox=""` + CSP；禁脚本/网络 | 5MB |
 | `markdown` | `viewers/markdown.js` | 宿主 `opts.renderMarkdown`；未注入时纯文本 | 20MB |
+| `subtitle` | `viewers/subtitle.js` | ASS/SSA、LRC、SRT、VTT；时间轴 + cue 列表 | 20MB / 3000 条 |
 
 ## 有 kind、但模块未内置/可选
 
 | kind | 典型格式 | 现状 |
 |---|---|---|
 | `pdf` | `.pdf` | 未注册；计划 PDF.js 可选模块 |
+| `subtitle` | `.srt/.vtt/.ass/.ssa/.lrc` | 已注册；纯解析器在 `src/formats/subtitle.js` |
 | `archive` | `.zip/.7z/.rar/.tar…` | 未注册；需宿主 adapter |
 | `html` | `.mhtml/.mht` | 只按 HTML 文本进 sandbox；**不支持 MHTML 解包** |
 | `model` 等 | `.glb/.gltf/.obj…` | 未分类；后续 registry 扩展 |

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-05
+
+- 新增 `subtitle`：ASS/SSA、LRC、SRT、VTT 纯解析（`src/formats/subtitle.js`）+
+  时间轴/字幕舞台/cue 列表 viewer；播放仅推进时间轴，支持 0.5×–2× 与点击跳转。
+- 分类新增 `subtitle` kind；`.srt/.vtt/.ass/.ssa/.lrc` 不再落 text。
+- 测试 **12/0**（新增 5 条字幕解析）；浏览器手工 smoke 验证字幕渲染/跳转/销毁。
+- 夹具：`test/fixtures/subtitle/`。
+
 ## 0.2.0 — 2026-12-05
 
 - 新增 `audio` / `video`：原生控件 + blob URL + 销毁时暂停/回收；按扩展名补 MIME。

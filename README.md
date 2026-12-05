@@ -10,19 +10,20 @@
 目标不是再写一个“全能查看器”，而是把 **文件分类 → 模块分发 → 安全边界** 做成可独立
 复用、可逐格式迁移的薄核心。
 
-## 现在能做什么（v0.2）
+## 现在能做什么（v0.3）
 
 - **分类**：170 个代码扩展名、49 个特殊文件名（`.env`、`Makefile`、`CMakeLists.txt`…）；
-  图片/音视频/压缩包/PDF/Markdown/JSON/XML/HTML 的 kind 识别；
+  图片/音视频/压缩包/PDF/Markdown/JSON/XML/HTML/字幕的 kind 识别；
 - **内置模块**：`text`、`code`、`image`、`json`（可折叠树）、`xml`（DOM 树）、`hex`、
-  `audio`/`video`（原生控件）、`html`（无脚本 sandbox）、`markdown`（宿主渲染器入口）；
+  `audio`/`video`（原生控件）、`html`（无脚本 sandbox）、`markdown`（宿主渲染器入口）、
+  `subtitle`（ASS/SSA/LRC/SRT/VTT 时间轴）；
 - **扩展点**：`opts.highlight(text, ext)` 接代码高亮；`opts.renderMarkdown(text, ctx)` 接 Markdown 渲染器；
 - **注册表**：`register(kind, module)` 可替换/新增格式；未注册的文本类格式自动退化为纯文本；
 - **安全默认**：只读 `Blob`，不 fetch、不 eval、不把文件内容当 `innerHTML`，
   文本/树节点全部 `textContent`，对象 URL 在销毁时回收；
 - **无构建**：浏览器直接 `import`；Node 20+ 可直接跑测试。
 
-尚未内置（可注册）：Markdown 解析器本体、PDF、压缩包、Office、电子书、3D 等。
+尚未内置（可注册）：PDF、压缩包、Office、电子书、3D、完整 Markdown 解析器本体等。
 迁移路线见 [docs/roadmap.md](docs/roadmap.md)。
 
 ## 快速开始
@@ -115,7 +116,8 @@ src/
   code-extensions.js 170 扩展名 / 49 特殊文件名
   registry.js        kind → module
   mount.js           容器挂载、清理、错误呈现
-  viewers/           text/code/image/json/xml/hex/audio/video/html/markdown
+  formats/           subtitle（纯解析，无 DOM）
+  viewers/           text/code/image/json/xml/hex/audio/video/html/markdown/subtitle
 demo/                无构建演示
 docs/                架构、模块契约、格式矩阵、路线
 test/                node --test

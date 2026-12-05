@@ -5,7 +5,8 @@ const IMAGE = new Set(('png jpg jpeg gif webp avif bmp ico svg').split(' '));
 const VIDEO = new Set(('mp4 webm ogv mov m4v mkv').split(' '));
 const AUDIO = new Set(('mp3 wav ogg oga flac m4a aac opus').split(' '));
 const ARCHIVE = new Set(('zip 7z rar tar gz tgz bz2 xz zst cbz cbt cbr cb7').split(' '));
-const TEXT = new Set(('txt log nfo readme rst tex srt vtt ass ssa lrc csv tsv').split(' '));
+const SUBTITLE = new Set(('srt vtt ass ssa lrc').split(' '));
+const TEXT = new Set(('txt log nfo readme rst tex csv tsv').split(' '));
 const XML = new Set(('xml xsl xslt plist rss atom xhtml').split(' '));
 
 export function extOf(name) {
@@ -44,6 +45,7 @@ export function previewKind(name, fileType, size) {   // eslint-disable-line no-
     if (VIDEO.has(ext) || ft === 'video') return { kind: 'video' };
     if (AUDIO.has(ext) || ft === 'audio') return { kind: 'audio' };
     if (ARCHIVE.has(ext) || ft === 'archive') return { kind: 'archive' };
+    if (SUBTITLE.has(ext)) return { kind: 'subtitle' };
     if (ext === 'pdf') return { kind: 'pdf' };
     if (ext === 'md' || ext === 'markdown') return { kind: 'markdown' };
     if (ext === 'json' || ext === 'jsonc' || ext === 'json5') return { kind: 'json' };
@@ -67,4 +69,4 @@ export function formatBytes(n) {
     return (v / 1024 / 1024 / 1024).toFixed(2) + ' GB';
 }
 
-export const SUPPORTED = Object.freeze({ IMAGE, VIDEO, AUDIO, ARCHIVE, TEXT, XML });
+export const SUPPORTED = Object.freeze({ IMAGE, VIDEO, AUDIO, ARCHIVE, TEXT, XML, SUBTITLE });

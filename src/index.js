@@ -10,6 +10,7 @@ import { audio } from './viewers/audio.js';
 import { video } from './viewers/video.js';
 import { html } from './viewers/html.js';
 import { markdown } from './viewers/markdown.js';
+import { subtitle } from './viewers/subtitle.js';
 
 function builtin(kind, mod) {
     if (!get(kind)) register(kind, mod);
@@ -25,8 +26,9 @@ builtin('audio', audio);
 builtin('video', video);
 builtin('html', html);
 builtin('markdown', markdown);
+builtin('subtitle', subtitle);
 
 export { register, unregister, get, has, list, registry } from './registry.js';
 export { previewKind, extOf, baseName, isCodeName, isTextKind, formatBytes } from './classify.js';
 export { mount, destroy } from './mount.js';
-export { text, code, image, json, xml, hex, audio, video, html, markdown };
+export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle };

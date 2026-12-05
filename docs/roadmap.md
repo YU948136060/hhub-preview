@@ -22,8 +22,8 @@
 
 从 HHub 迁移无 DOM/无网络的部分，并补 Node 测试：
 
+- ✅ `subtitle`：SRT/VTT/ASS/LRC → cue 列表（2026-12-05，`src/formats/subtitle.js` + 时间轴 viewer）；
 - `geojson`：数据校验 + Canvas 渲染（渲染层可选）；
-- `subtitle`：SRT/VTT/ASS/LRC → cue 列表；
 - `calendar`：ICS/VCF 解析；
 - `ipynb`：Notebook JSON → 单元格模型；
 - `musicxml`：声部/小节/音符结构；
