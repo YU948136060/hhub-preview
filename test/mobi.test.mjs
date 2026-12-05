@@ -34,3 +34,17 @@ test('损坏/空文件拒绝', () => {
     assert.throws(() => readPdb(new Uint8Array(10)), /PalmDB/);
     assert.throws(() => readText({ records: [] }, 0, { compression: 99, textRecords: 1 }, null), /压缩类型/);
 });
+
+test('KF8/AZW3：章节/元数据/固定布局标记', async () => {
+    const { buildMobiBook } = await import('../src/formats/mobi_book.js');
+    const min = buildMobiBook(new Uint8Array(readFileSync(new URL('./fixtures/ebooks/sample-kf8-minimal.azw3', import.meta.url))));
+    assert.equal(min.title, 'A Small Guide to Paper Boats');
+    assert.equal(min.author, 'Ada Example');
+    assert.equal(min.sections.length, 2);
+    assert.ok(!min.fixed);
+    assert.equal(min.sections[0].title, 'Contents');
+    const fixed = buildMobiBook(new Uint8Array(readFileSync(new URL('./fixtures/ebooks/sample-kf8-fixed.azw3', import.meta.url))));
+    assert.ok(fixed.fixed && fixed.fixed.width > 0);
+    assert.equal(fixed.sections.length, 3);
+    assert.ok(fixed.fixed.height > 0);
+});

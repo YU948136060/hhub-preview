@@ -38,7 +38,7 @@
 | `sheet` | SheetJS CE | ✅ 2026-12-05：vendor SheetJS（Apache-2.0）懒加载 |
 | `model3d` | Three.js | ✅ 2026-12-05：GLB/GLTF/STL/OBJ；PLY/FBX 仍待 |
 | `ebook` | JSZip + 自研解析 | 纯 JS 模块 |
-| `mobi` | 自研 | ✅ 2026-12-05：MOBI v6/PalmDOC/HUFF 基础文本；KF8 完整排版待 |
+| `mobi` | 自研 | ✅ 2026-12-05：MOBI 6/KF8 章节、目录、图片/字体 data:；固定布局缩放待 |
 | `raster` | UTIF / 自研 | ✅ 2026-12-05：ICNS 纯解析 + TIFF 懒加载 vendor UTIF（MIT） |
 | `font` | 自研 | ✅ 2026-12-05：TTF/OTF/WOFF 元数据 + FontFace 样张；woff2 只识别容器 |
 | `db` | sql.js wasm | ✅ 2026-12-05：vendor sql.js（MIT）懒加载，只读表/BLOB/SQL |

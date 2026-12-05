@@ -1,67 +1,84 @@
 import { el } from '../dom.js';
 import { formatBytes } from '../classify.js';
-import { readPdb, parsePalmDoc, parseMobiHeader, readText, decodeText } from '../formats/mobi_parse.js';
+import { buildMobiBook } from '../formats/mobi_book.js';
+import { buildSectionDoc } from '../formats/mobi_html.js';
 
 const MAX_BYTES = 100 * 1024 * 1024;
-const MAX_SHOW = 2 * 1024 * 1024;
+const CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:";
 
-function htmlToText(s) {
-    return String(s || '')
-        .replace(/<script[\s\S]*?<\/script>/gi, '')
-        .replace(/<style[\s\S]*?<\/style>/gi, '')
-        .replace(/<br\s*\/?>/gi, '\n')
-        .replace(/<\/(p|div|h[1-6]|li|tr|blockquote)>/gi, '\n')
-        .replace(/<li[^>]*>/gi, '• ')
-        .replace(/<[^>]+>/g, '')
-        .replace(/&nbsp;/gi, ' ')
-        .replace(/&lt;/gi, '<')
-        .replace(/&gt;/gi, '>')
-        .replace(/&quot;/gi, '"')
-        .replace(/&#39;|&apos;/gi, "'")
-        .replace(/&amp;/gi, '&')
-        .replace(/[ \t]+\n/g, '\n')
-        .replace(/\n{3,}/g, '\n\n')
-        .trim();
+function withCsp(html) {
+    const meta = '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">';
+    return String(html).replace(/<head(\s[^>]*)?>/i, function (m) { return m + meta; });
 }
 
 export const mobi = {
     async render(ctx) {
         if (!ctx.rec.blob) throw new Error('缺少文件内容（rec.blob）');
-        if (ctx.rec.blob.size > MAX_BYTES) throw new Error('MOBI 超过 100MB，不预览');
+        if (ctx.rec.blob.size > MAX_BYTES) throw new Error('MOBI/AZW3 超过 100MB，不预览');
         const bytes = new Uint8Array(await ctx.rec.blob.arrayBuffer());
-        const pdb = readPdb(bytes);
-        const pd = parsePalmDoc(pdb.records[0]);
-        const header = parseMobiHeader(pdb.records[0]);
-        if (pd.encryption) throw new Error('MOBI 有 DRM/加密，不能预览');
-        let raw;
-        try { raw = readText(pdb, 0, pd, header); }
-        catch (e) { throw new Error('MOBI 文本解压失败：' + (e && e.message || e)); }
-        const encoding = header ? header.encoding : 1252;
-        const text = htmlToText(decodeText(raw, encoding));
-        const title = (header && header.title) || pdb.name || ctx.rec.name || 'MOBI';
-        const creator = header && header.exth && header.exth.creator && header.exth.creator[0];
+        const book = buildMobiBook(bytes);
+        if (!book.sections.length) throw new Error('MOBI 里没有可显示章节');
+        if (!book.fixed && !book.sections.some(s => s.bytes)) throw new Error('MOBI 里没有文本');
 
         const wrap = el('div', 'hpv-mobi');
         const head = el('div', 'hpv-mobi-head');
-        head.appendChild(el('h2', 'hpv-mobi-title', title));
-        if (creator) head.appendChild(el('div', 'hpv-mobi-creator', creator));
-        const meta = [];
-        meta.push('MOBI ' + (header ? 'v' + header.version : 'PalmDOC'));
-        meta.push('压缩 ' + pd.compression);
-        meta.push(formatBytes(ctx.rec.blob.size));
+        head.appendChild(el('h2', 'hpv-mobi-title', book.title || ctx.rec.name || 'MOBI'));
+        if (book.author) head.appendChild(el('div', 'hpv-mobi-creator', book.author));
+        const meta = [String(book.format || 'MOBI').toUpperCase(), book.sections.length + ' 节',
+            formatBytes(ctx.rec.blob.size)];
         head.appendChild(el('div', 'hpv-mobi-meta', meta.join(' · ')));
         wrap.appendChild(head);
-        if (!text) throw new Error('MOBI 里没有可显示文本');
-        const shown = text.length > MAX_SHOW ? text.slice(0, MAX_SHOW) : text;
-        const body = el('div', 'hpv-mobi-text', shown);
-        wrap.appendChild(body);
-        if (text.length > MAX_SHOW) wrap.appendChild(el('div', 'hpv-mobi-note',
-            '文本超过 2MB，只显示前 2MB（完整文本 ' + text.length + ' 字符）'));
+
+        const nav = el('div', 'hpv-mobi-nav');
+        const prev = el('button', 'hpv-btn', '上一节');
+        const next = el('button', 'hpv-btn', '下一节');
+        const select = document.createElement('select');
+        select.className = 'hpv-mobi-select';
+        book.sections.forEach(function (s, i) {
+            const o = document.createElement('option');
+            o.value = String(i);
+            o.textContent = s.title || ('第 ' + (i + 1) + ' 节');
+            select.appendChild(o);
+        });
+        const pos = el('span', 'hpv-mobi-pos', '1 / ' + book.sections.length);
+        prev.type = 'button'; next.type = 'button';
+        nav.append(prev, select, next, pos);
+        wrap.appendChild(nav);
+
+        const stage = el('div', 'hpv-mobi-stage');
+        const frame = document.createElement('iframe');
+        frame.className = 'hpv-mobi-frame';
+        frame.setAttribute('sandbox', '');
+        frame.setAttribute('referrerpolicy', 'no-referrer');
+        frame.title = book.title || 'MOBI';
+        stage.appendChild(frame);
+        wrap.appendChild(stage);
         wrap.appendChild(el('div', 'hpv-mobi-note',
-            '基础文本模式：HTML 已转纯文本；KF8 版式、图片、目录、字体未还原。'));
+            'KF8/MOBI 6 · 章节 HTML 在无脚本 sandbox 中渲染；图片/字体仅 data: · 不联网'));
         ctx.root.appendChild(wrap);
-        ctx.setFoot('MOBI · ' + title + ' · ' + (header ? 'v' + header.version : 'PalmDOC')
-            + ' · ' + formatBytes(ctx.rec.blob.size));
+
+        let cur = 0;
+        function show(i) {
+            cur = Math.max(0, Math.min(book.sections.length - 1, i));
+            select.value = String(cur);
+            pos.textContent = (cur + 1) + ' / ' + book.sections.length;
+            prev.disabled = cur === 0;
+            next.disabled = cur === book.sections.length - 1;
+            try {
+                const doc = buildSectionDoc(book, book.sections[cur], {});
+                frame.srcdoc = withCsp(doc);
+                ctx.setFoot('MOBI · ' + (book.title || '') + ' · 第 ' + (cur + 1) + ' / '
+                    + book.sections.length + ' 节 · ' + formatBytes(ctx.rec.blob.size));
+            } catch (e) {
+                frame.srcdoc = '';
+                ctx.setFoot('MOBI · 章节渲染失败：' + (e && e.message || e));
+            }
+        }
+        prev.addEventListener('click', function () { show(cur - 1); });
+        next.addEventListener('click', function () { show(cur + 1); });
+        select.addEventListener('change', function () { show(Number(select.value) || 0); });
+        show(0);
+        return function () { frame.removeAttribute('srcdoc'); };
     },
 };
 

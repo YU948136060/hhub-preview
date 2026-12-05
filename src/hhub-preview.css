@@ -296,3 +296,9 @@
 .hpv-mobi-meta { margin-top: 3px; color: var(--hpv-muted); font-size: 12px; }
 .hpv-mobi-text { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.8; }
 .hpv-mobi-note { margin-top: 12px; padding: 7px 10px; border-radius: 6px; background: rgba(255, 209, 102, .07); color: var(--hpv-muted); font-size: 12px; }
+
+.hpv-mobi-nav { display: flex; align-items: center; gap: 8px; margin: 8px 0; }
+.hpv-mobi-select { flex: 1 1 auto; min-width: 0; padding: 3px 6px; border: 1px solid var(--hpv-border); border-radius: 6px; background: #0b0d10; color: inherit; }
+.hpv-mobi-pos { color: var(--hpv-muted); font-size: 12px; white-space: nowrap; }
+.hpv-mobi-stage { height: 70vh; min-height: 320px; border: 1px solid var(--hpv-border); border-radius: 8px; overflow: hidden; background: #fff; }
+.hpv-mobi-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }

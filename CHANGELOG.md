@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.9 — 2026-12-05
+
+- `mobi` 升级为 KF8/MOBI 6 章节阅读
+  - 迁入 `mobi_index`/`mobi_kf8`/`mobi_toc`/`mobi_fixed`/`mobi_font`/`mobi_book`/`mobi_html`
+  - 章节列表/上一节/下一节/目录 select
+  - 章节 HTML 在 `sandbox=""` iframe 中渲染；CSP 仅 data: 图片/字体
+  - 固定布局标记；缩放/双页仍待
+- 修复第二节位置文字未加入导航。
+- 测试 **63/0**（新增 KF8 结构 1 条）；浏览器 smoke 验证 2 节正文/切换/销毁。
+- 夹具：`sample-kf8-minimal.azw3`、`sample-kf8-fixed.azw3`。
+
 ## 0.4.8 — 2026-12-05
 
 - 新增宿主 adapter 原型：`src/adapters/hhub.js`
