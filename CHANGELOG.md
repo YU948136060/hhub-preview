@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.2 — 2026-12-05
+
+- 新增 `raster`：ICNS / TIFF
+  - ICNS：PNG/JPEG chunk、多尺寸切换、同尺寸去重；旧式 RLE 明确报错
+  - TIFF：懒加载 vendor UTIF.js（MIT），多页翻页、Canvas RGBA
+  - 50MB 上限；不上传
+- 分类新增 `raster`（`.icns/.tif/.tiff`）。
+- 测试 **46/0**（新增 2 条）；浏览器 smoke 验证 ICNS 6 尺寸 + TIFF 2 页。
+- 夹具：`test/fixtures/raster/`；vendor：`src/vendor/UTIF.js` + `UTIF-LICENSE`。
+
 ## 0.4.1 — 2026-12-05
 
 - 新增 `comic`：CBZ 漫画阅读

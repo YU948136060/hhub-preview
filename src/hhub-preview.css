@@ -226,3 +226,13 @@
 .hpv-comic-img { display: block; max-width: 100%; max-height: 74vh; object-fit: contain; }
 .hpv-comic-nav { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .hpv-comic-pos { color: var(--hpv-muted); font-size: 12px; }
+
+.hpv-raster { display: flex; flex-direction: column; gap: 10px; }
+.hpv-raster-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.hpv-raster-title { font-weight: 700; }
+.hpv-raster-meta { margin-left: auto; color: var(--hpv-muted); font-size: 12px; }
+.hpv-raster-main, .hpv-raster-stage { display: flex; justify-content: center; padding: 10px; border-radius: 8px; background: #0b0d10; }
+.hpv-raster-img, .hpv-raster-canvas { display: block; max-width: 100%; max-height: 74vh; object-fit: contain; background: #fff; }
+.hpv-raster-sizes, .hpv-raster-pages { display: flex; flex-wrap: wrap; gap: 6px; }
+.hpv-raster-size { padding: 2px 8px; border: 1px solid var(--hpv-border); border-radius: 6px; background: transparent; color: inherit; font-size: 11px; cursor: pointer; }
+.hpv-raster-size.is-active { border-color: var(--hpv-accent); color: var(--hpv-accent); }

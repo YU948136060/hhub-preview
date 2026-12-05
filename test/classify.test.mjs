@@ -36,6 +36,8 @@ test('文档/结构化/代码分类', () => {
     assert.equal(previewKind('a.ofd').kind, 'ofd');
     assert.equal(previewKind('a.ttf').kind, 'font');
     assert.equal(previewKind('a.woff2').kind, 'font');
+    assert.equal(previewKind('a.tiff').kind, 'raster');
+    assert.equal(previewKind('a.icns').kind, 'raster');
     assert.equal(previewKind('a.musicxml').kind, 'musicxml');
     assert.equal(previewKind('a.mxl').kind, 'musicxml');
     assert.equal(previewKind('a.ics').kind, 'calendar');

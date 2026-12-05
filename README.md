@@ -17,12 +17,13 @@
   图片/音视频/压缩包/PDF/Markdown/JSON/XML/HTML/字幕的 kind 识别；
 - **内置模块**：`text`、`code`、`image`、`json`（可折叠树）、`xml`（DOM 树）、`hex`、
   `audio`/`video`（原生控件）、`html`（无脚本 sandbox）、`markdown`（宿主渲染器入口）、
-  `subtitle`（ASS/SSA/LRC/SRT/VTT 时间轴）、`geojson`（Canvas 地图，拖拽/缩放/JSON 切换）、`calendar`（ICS/VCF 日程/联系人卡片）、`notebook`（Jupyter 单元格/输出，不执行代码）、`musicxml`（声部/小节/音符结构）、`fb2`（FictionBook 2 阅读器）、`ofd`（OFD 版式，页面/文本/路径/图片）、`archive`（宿主 adapter 的归档列表/嵌套预览）、`font`（TTF/OTF/WOFF 元数据 + 样张）、`comic`（CBZ 漫画阅读）；
+  `subtitle`（ASS/SSA/LRC/SRT/VTT 时间轴）、`geojson`（Canvas 地图，拖拽/缩放/JSON 切换）、`calendar`（ICS/VCF 日程/联系人卡片）、`notebook`（Jupyter 单元格/输出，不执行代码）、`musicxml`（声部/小节/音符结构）、`fb2`（FictionBook 2 阅读器）、`ofd`（OFD 版式，页面/文本/路径/图片）、`archive`（宿主 adapter 的归档列表/嵌套预览）、`font`（TTF/OTF/WOFF 元数据 + 样张）、`comic`（CBZ 漫画阅读）、`raster`（ICNS / TIFF）；
 - **扩展点**：`opts.highlight(text, ext)` 接代码高亮；`opts.renderMarkdown(text, ctx)` 接 Markdown 渲染器；
 - **注册表**：`register(kind, module)` 可替换/新增格式；未注册的文本类格式自动退化为纯文本；
 - **安全默认**：只读 `Blob`，不 fetch、不 eval、不把文件内容当 `innerHTML`，
   文本/树节点全部 `textContent`，对象 URL 在销毁时回收；
 - **无构建**：浏览器直接 `import`；Node 20+ 可直接跑测试。
+- TIFF 解码使用可选 vendor `UTIF.js`（MIT），只在打开 TIFF 时懒加载；其余零依赖。
 
 尚未内置（可注册）：PDF、压缩包、Office、电子书、3D、完整 Markdown 解析器本体等。
 迁移路线见 [docs/roadmap.md](docs/roadmap.md)。
@@ -134,8 +135,8 @@ src/
   code-extensions.js 170 扩展名 / 49 特殊文件名
   registry.js        kind → module
   mount.js           容器挂载、清理、错误呈现
-  formats/           subtitle / geojson / calendar / notebook / musicxml / fb2 / ofd / zip / font / comic（纯解析，无 DOM）
-  viewers/           text/code/image/json/xml/hex/audio/video/html/markdown/subtitle/geojson/calendar/notebook/musicxml/fb2/ofd/archive/font/comic
+  formats/           subtitle / geojson / calendar / notebook / musicxml / fb2 / ofd / zip / font / comic / icns（纯解析，无 DOM）
+  viewers/           text/code/image/json/xml/hex/audio/video/html/markdown/subtitle/geojson/calendar/notebook/musicxml/fb2/ofd/archive/font/comic/raster
 demo/                无构建演示
 docs/                架构、模块契约、格式矩阵、路线
 test/                node --test
