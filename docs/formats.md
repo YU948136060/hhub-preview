@@ -27,6 +27,7 @@
 | `raster` | `viewers/raster.js` | ICNS 多尺寸 / TIFF 多页（可选 UTIF） | 50MB / TIFF 20 页 |
 | `db` | `viewers/db.js` | SQLite：表/视图、BLOB、只读 SQL | 10MB / 200 行 |
 | `sheet` | `viewers/sheet.js` | xlsx/xlsm/xlsb/xls/ods/fods/csv/tsv；多 sheet/合并/样式 | 30MB / 500 行 × 100 列 |
+| `pdf` | `viewers/pdf.js` | PDF.js Canvas + 文本层；翻页/缩放/适合宽度 | 50MB |
 
 ## 有 kind、但模块未内置/可选
 
@@ -46,6 +47,7 @@
 | `raster` | `.icns/.tif/.tiff` | 已注册；ICNS 纯解析，TIFF 懒加载 vendor UTIF（MIT） |
 | `db` | `.db/.sqlite/.sqlite3…` | 已注册；懒加载 vendor sql.js（MIT）；只读、不写回 |
 | `sheet` | `.xlsx/.xls/.ods/.csv…` | 已注册；懒加载 vendor SheetJS（Apache-2.0） |
+| `pdf` | `.pdf` | 已注册；懒加载 vendor PDF.js（Apache-2.0）；不执行 PDF 脚本 |
 | `archive` | `.zip/.7z/.rar/.tar…` | 未注册；需宿主 adapter |
 | `html` | `.mhtml/.mht` | 只按 HTML 文本进 sandbox；**不支持 MHTML 解包** |
 | `model` 等 | `.glb/.gltf/.obj…` | 未分类；后续 registry 扩展 |

@@ -54,6 +54,7 @@ export function previewKind(name, fileType, size) {   // eslint-disable-line no-
     if (ext === 'ofd') return { kind: 'ofd' };
     if (ext === 'ttf' || ext === 'otf' || ext === 'woff' || ext === 'woff2') return { kind: 'font' };
     if (ext === 'tif' || ext === 'tiff' || ext === 'icns') return { kind: 'raster' };
+    if (ext === 'pdf') return { kind: 'pdf' };
     if (ext === 'db' || ext === 'sqlite' || ext === 'sqlite3' || ext === 's3db' || ext === 'sl3') return { kind: 'db' };
     if (['xlsx', 'xlsm', 'xlsb', 'xls', 'ods', 'fods', 'csv', 'tsv'].indexOf(ext) >= 0) return { kind: 'sheet' };
     if (ext === 'geojson') return { kind: 'geojson' };

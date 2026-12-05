@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.5 — 2026-12-05
+
+- 新增 `pdf`：PDF.js 4.10.38（Apache-2.0）懒加载
+  - Canvas 渲染 + 可选文本层
+  - 上一页/下一页/页码输入/±缩放/适合宽度
+  - 不执行 PDF 脚本；加密 PDF 明确提示
+  - 50MB 上限
+- 分类新增 `pdf`（之前缺内置模块）。
+- 测试 **55/0**（新增 2 条纯计算）；浏览器 smoke 验证 2 页/文本层/翻页。
+- 夹具：`test/fixtures/pdf/sample.pdf`；vendor：`src/vendor/pdfjs/`。
+
 ## 0.4.4 — 2026-12-05
 
 - 新增 `sheet`：表格预览

@@ -39,6 +39,7 @@ test('文档/结构化/代码分类', () => {
     assert.equal(previewKind('a.tiff').kind, 'raster');
     assert.equal(previewKind('a.icns').kind, 'raster');
     assert.equal(previewKind('a.sqlite').kind, 'db');
+    assert.equal(previewKind('a.pdf').kind, 'pdf');
     assert.equal(previewKind('a.db').kind, 'db');
     assert.equal(previewKind('a.xlsx').kind, 'sheet');
     assert.equal(previewKind('a.csv').kind, 'sheet');

@@ -271,3 +271,13 @@
 .hpv-sheet-grid td.is-num { text-align: right; font-variant-numeric: tabular-nums; }
 .hpv-sheet-empty { padding: 14px; color: var(--hpv-muted); font-size: 13px; }
 .hpv-sheet-note { color: var(--hpv-muted); font-size: 11px; }
+
+.hpv-pdf { display: flex; flex-direction: column; gap: 8px; }
+.hpv-pdf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hpv-pdf-page { width: 54px; padding: 2px 4px; border: 1px solid var(--hpv-border); border-radius: 6px; background: #0b0d10; color: inherit; text-align: center; }
+.hpv-pdf-total, .hpv-pdf-zoom { color: var(--hpv-muted); font-size: 12px; }
+.hpv-pdf-stage { display: flex; justify-content: center; padding: 12px; border-radius: 8px; background: #252a33; overflow: auto; max-height: 76vh; }
+.hpv-pdf-page-box { position: relative; background: #fff; box-shadow: 0 8px 30px rgba(0, 0, 0, .5); flex: 0 0 auto; }
+.hpv-pdf-canvas { display: block; }
+.hpv-pdf-text { position: absolute; inset: 0; overflow: hidden; opacity: 1; line-height: 1; }
+.hpv-pdf-text span { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0 0; }
