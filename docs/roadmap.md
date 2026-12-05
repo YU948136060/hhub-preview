@@ -15,7 +15,7 @@
 | `code` 高亮 adapter | ✅ | 宿主传 `highlight(text, ext)`；不把高亮库打进核心 |
 | `audio` / `video` | ✅ | 原生 `<audio>/<video>` + 对象 URL + 销毁回收 |
 | `html` | ✅ | iframe `sandbox=""` + CSP；禁脚本/网络 |
-| `archive` | ⏳ | 只定义 adapter：`list(rec)` / `extract(rec, path)`，不绑定 7z 后端 |
+| `archive` | ✅ | 定义并实现 adapter：`list(rec)` / `extract(rec, path)`，不绑定 7z 后端 |
 | Markdown 解析器本体 | ⏳ | 计划接入独立 wasm/纯 JS 模块，作为可选 peer |
 
 ## v0.3 纯解析器（低耦合，优先迁移）

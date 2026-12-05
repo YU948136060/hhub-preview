@@ -21,6 +21,7 @@
 | `musicxml` | `viewers/musicxml.js` | 声部/小节/音符/歌词结构（不是五线谱排版） | 20MB |
 | `fb2` | `viewers/fb2.js` | FictionBook 2：章节/目录/注释/插图/表格/诗歌 | 20MB / 200 图 |
 | `ofd` | `viewers/ofd.js` | OFD 版式：页面/TextObject/PathObject/ImageObject | 100MB / 100 页 |
+| `archive` | `viewers/archive.js` | 宿主 adapter 的归档列表 + 内嵌/回调打开 | 2000 条展示 |
 
 ## 有 kind、但模块未内置/可选
 
@@ -34,6 +35,7 @@
 | `musicxml` | `.musicxml/.mxl` | 已注册；纯解析器在 `src/formats/musicxml.js`；.mxl 解包未做 |
 | `fb2` | `.fb2` | 已注册；纯解析器在 `src/formats/fb2.js`；图片只认 `<binary>` |
 | `ofd` | `.ofd` | 已注册；原生 ZIP 只读 + `src/formats/ofd.js`；近似版式，不还原签章/嵌入字体 |
+| `archive` | `.zip/.7z/.rar…` | 已注册；需要宿主 `opts.archive` adapter |
 | `archive` | `.zip/.7z/.rar/.tar…` | 未注册；需宿主 adapter |
 | `html` | `.mhtml/.mht` | 只按 HTML 文本进 sandbox；**不支持 MHTML 解包** |
 | `model` 等 | `.glb/.gltf/.obj…` | 未分类；后续 registry 扩展 |

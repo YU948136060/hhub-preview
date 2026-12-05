@@ -190,3 +190,16 @@
 .hpv-ofd-img { position: absolute; object-fit: fill; }
 .hpv-ofd-nav { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .hpv-ofd-pos { color: var(--hpv-muted); font-size: 12px; }
+
+.hpv-archive { display: flex; flex-direction: column; gap: 8px; }
+.hpv-archive-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.hpv-archive-meta { margin-left: auto; color: var(--hpv-muted); font-size: 12px; }
+.hpv-archive-list { border: 1px solid var(--hpv-border); border-radius: 8px; overflow: auto; max-height: 52vh; }
+.hpv-archive-row { display: flex; gap: 10px; width: 100%; padding: 6px 9px; border: 0; border-bottom: 1px solid rgba(127, 127, 127, .12); background: transparent; color: inherit; text-align: left; cursor: pointer; }
+.hpv-archive-row:last-child { border-bottom: 0; }
+.hpv-archive-row:hover { background: rgba(127, 127, 127, .08); }
+.hpv-archive-row.is-dir { color: #9dd7ff; cursor: default; }
+.hpv-archive-name { min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.hpv-archive-size { margin-left: auto; flex: 0 0 auto; color: var(--hpv-muted); font-size: 11px; }
+.hpv-archive-sub { padding-top: 8px; }
+.hpv-archive-preview { margin-top: 8px; }

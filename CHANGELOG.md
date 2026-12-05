@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.7 — 2026-12-05
+
+- 新增 `archive`：宿主 adapter 驱动的归档列表
+  - `opts.archive = { list(rec), extract(rec, path) }`
+  - 条目点击 → `opts.onOpen` 或内嵌递归预览
+  - 返回列表、销毁清理；不绑定 7z/后端
+- 分类 `archive` 现在有内置模块（无 adapter 时明确报错）。
+- 浏览器 smoke 验证列表/目录/嵌套/返回/onOpen/销毁。
+- 测试仍 **38/0**（archive 依赖 DOM/adapter，未加 Node 单测）。
+
 ## 0.3.6 — 2026-12-05
 
 - 新增 `ofd`：OFD 版式预览
