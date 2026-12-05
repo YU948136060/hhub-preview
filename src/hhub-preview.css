@@ -258,3 +258,16 @@
 .hpv-db-blobhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
 .hpv-db-blobimg { display: block; max-width: 100%; max-height: 50vh; background: #fff; }
 .hpv-db-hex { max-height: 320px; overflow: auto; font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+.hpv-sheet { display: flex; flex-direction: column; gap: 8px; }
+.hpv-sheet-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.hpv-sheet-meta { margin-left: auto; color: var(--hpv-muted); font-size: 12px; }
+.hpv-sheet-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.hpv-sheet-tab { padding: 3px 9px; border: 1px solid var(--hpv-border); border-radius: 6px; background: transparent; color: inherit; font-size: 12px; cursor: pointer; }
+.hpv-sheet-tab.is-active { border-color: var(--hpv-accent); color: var(--hpv-accent); }
+.hpv-sheet-scroll { max-height: 60vh; overflow: auto; border: 1px solid var(--hpv-border); border-radius: 6px; }
+.hpv-sheet-grid { border-collapse: collapse; font-size: 12px; }
+.hpv-sheet-grid td { min-width: 48px; max-width: 320px; padding: 3px 6px; border: 1px solid var(--hpv-border); overflow-wrap: anywhere; vertical-align: top; }
+.hpv-sheet-grid td.is-num { text-align: right; font-variant-numeric: tabular-nums; }
+.hpv-sheet-empty { padding: 14px; color: var(--hpv-muted); font-size: 13px; }
+.hpv-sheet-note { color: var(--hpv-muted); font-size: 11px; }

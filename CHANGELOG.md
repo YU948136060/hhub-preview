@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.4 — 2026-12-05
+
+- 新增 `sheet`：表格预览
+  - vendor SheetJS CE 0.18.12（Apache-2.0）懒加载
+  - xlsx/xlsm/xlsb/xls/ods/fods/csv/tsv
+  - 多 sheet、合并单元格、列宽/行高、样式白名单
+  - 只读；公式不计算，图表/图片不显示
+  - 30MB / 500 行 / 100 列 / 20000 格上限
+- 分类新增 `sheet`（csv/tsv 不再落 text）。
+- 测试 **53/0**（新增 4 条纯模型）。
+- 浏览器 smoke：xlsx 2 sheet、CSV。
+- 夹具：`test/fixtures/sheets/`；vendor：`src/vendor/sheetjs/`。
+
 ## 0.4.3 — 2026-12-05
 
 - 新增 `db`：SQLite 只读预览

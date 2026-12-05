@@ -35,7 +35,7 @@
 | 模块 | 依赖 | 形态 |
 |---|---|---|
 | `pdf` | PDF.js | 宿主提供 vendor URL/worker |
-| `sheet` | SheetJS CE | 宿主提供 vendor URL |
+| `sheet` | SheetJS CE | ✅ 2026-12-05：vendor SheetJS（Apache-2.0）懒加载 |
 | `model3d` | Three.js | 宿主提供 loader URL |
 | `ebook` | JSZip + 自研解析 | 纯 JS 模块 |
 | `mobi` | 自研 | 纯 JS 模块 |
