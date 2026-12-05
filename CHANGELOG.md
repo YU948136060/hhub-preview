@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.4 — 2026-12-05
+
+- adapter 真实浏览器存储验证：`demo/hhub-adapter.html`
+  - IndexedDB 存 Blob，模拟 HHub `loadBlob`
+  - `listArchive`/`extractArchive` 用本库 `readZip` 解析 ZIP
+  - 修复：adapter 注入的 archive 必须闭包**原始 HHub rec**，否则核心映射后的 rec 丢失 `key`
+- 拆分 `src/builtins.js`：直接 import adapter 时也会注册内置模块
+- 文档：`docs/adapters/hhub.md` 增加 IndexedDB demo 与绑定说明
+
 ## 0.5.3 — 2026-12-05
 
 - 新增发布门禁 `npm run release:check`（`tools/release-check.mjs`）

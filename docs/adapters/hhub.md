@@ -45,4 +45,14 @@ await hhub.mount(document.querySelector('#viewer'), fileRecord);
 - adapter 只做映射/注入，不实现授权、密码、7z 解包；这些仍是宿主责任；
 - `renderMarkdown`/`highlight` 返回的 DOM 由宿主保证安全（核心只负责挂载）；
 - HHub 退出该能力时，不需要把 HHub 的业务代码搬进本库；
+## IndexedDB 验证
+
+`demo/hhub-adapter.html` 用真实 IndexedDB 模拟宿主：
+
+- `loadBlob(rec)` 从 IndexedDB 取 Blob；
+- `listArchive` / `extractArchive` 用本库 `readZip` 解析 ZIP；
+- 文本与归档各挂载一次，验证 adapter 闭包原始 `rec`（核心映射后的 rec 不含 `key`）。
+
+浏览器 smoke：文本 + 11 条目归档均通过。仍未在 HHub 运行时做真实消息记录验证。
+
 - 本适配器是**原型**：尚未接入 HHub 运行时，也还没有 parity 测试。

@@ -139,7 +139,8 @@ const hhub = createHHubAdapter({
 await hhub.mount(document.querySelector('#viewer'), rec);
 ```
 
-详见 [docs/adapters/hhub.md](docs/adapters/hhub.md)。
+详见 [docs/adapters/hhub.md](docs/adapters/hhub.md)；浏览器 IndexedDB 验证见
+[demo/hhub-adapter.html](demo/hhub-adapter.html)（`python3 -m http.server` 后打开）。
 
 ## 安全边界
 

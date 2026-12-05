@@ -7,6 +7,7 @@
 //   extractArchive(rec, path)              → Blob
 //   renderMarkdown(text, ctx)              → DOM 节点
 //   highlight(text, ext, ctx)              → DOM 节点
+import '../builtins.js';
 import { mount, destroy } from '../mount.js';
 
 /** HHub 记录 → 本库 rec；只保留预览需要的字段。 */
@@ -43,7 +44,12 @@ export function createHHubAdapter(host) {
             if (!(blob instanceof Blob)) throw new Error('loadBlob 必须返回 Blob');
             const merged = Object.assign({}, opts || {});
             if (!merged.archive && host.listArchive && host.extractArchive) {
-                merged.archive = createArchiveAdapter(host);
+                const ad = createArchiveAdapter(host);
+                // 核心只认识 {name,size,blob}；归档 adapter 必须闭包原始 rec（key 在 rec 上）
+                merged.archive = {
+                    list: function () { return ad.list(rec); },
+                    extract: function (_previewRec, path) { return ad.extract(rec, path); },
+                };
             }
             if (!merged.renderMarkdown && typeof host.renderMarkdown === 'function') {
                 merged.renderMarkdown = host.renderMarkdown;

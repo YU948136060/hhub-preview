@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hhub-preview · HHub adapter demo</title>
+<link rel="stylesheet" href="../src/hhub-preview.css">
+<style>
+    body { max-width: 900px; margin: 32px auto; padding: 0 16px; background: #0f1115; color: #e6e6e6; font-family: system-ui, sans-serif; }
+    h1 { font-size: 22px; }
+    p { color: #9aa0a6; }
+    button { margin: 4px 6px 4px 0; padding: 5px 10px; border: 1px solid #3a3f4a; border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
+    #status { margin: 10px 0; color: #9dd7ff; font-size: 13px; }
+    #viewer { margin-top: 14px; }
+</style>
+</head>
+<body>
+<h1>HHub adapter · IndexedDB 宿主</h1>
+<p>模拟 HHub 的 <code>loadBlob(rec)</code>、<code>listArchive</code>、<code>extractArchive</code>。
+文本/归档都存在本机 IndexedDB，不联网。</p>
+<button id="mountText">挂载 IndexedDB 文本</button>
+<button id="mountZip">挂载 IndexedDB ZIP 归档</button>
+<div id="status"></div>
+<div id="viewer"></div>
+<script type="module" src="./hhub-adapter.js"></script>
+</body>
+</html>
