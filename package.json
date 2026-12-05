@@ -1,6 +1,6 @@
 {
   "name": "hhub-preview",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Framework-free, registry-based file preview library in native ESM (text, code, image, JSON, XML, hex).",
   "type": "module",
   "license": "Apache-2.0",
@@ -28,6 +28,7 @@
   "scripts": {
     "test": "node --test test/*.test.mjs",
     "parity": "node tools/parity-hhub.mjs",
+    "release:check": "node tools/release-check.mjs",
     "demo": "python3 -m http.server 8080"
   },
   "keywords": [

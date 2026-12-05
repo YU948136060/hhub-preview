@@ -51,6 +51,7 @@ HHUB_ROOT=/path/to/HHub npm run parity
 - Sheet 1、DB 3、PDF 1
 
 不依赖 DOM；没有 HHub 源码时脚本明确跳过（退出 0），不进 CI。
+发布门禁 `npm run release:check` 会要求 HHub 源码并强制跑实时 parity。
 
 ## parity 测试缺口
 

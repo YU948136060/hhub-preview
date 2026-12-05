@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.3 — 2026-12-05
+
+- 新增发布门禁 `npm run release:check`（`tools/release-check.mjs`）
+  - 版本/CHANGELOG/git 干净检查
+  - 强制 `npm test` + 实时 HHub parity
+  - tag 已存在则拒绝
+- 新增 [docs/release.md](docs/release.md)，明确公开 CI 无法拉 HHub、parity 必须在本地发布机跑。
+- 文档/README 增加发布门禁入口。
+
 ## 0.5.2 — 2026-12-05
 
 - 新增 `epub`：EPUB 2/3 章节阅读
