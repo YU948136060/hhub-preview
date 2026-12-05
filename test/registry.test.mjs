@@ -4,7 +4,7 @@ import { register, unregister, get, has, list } from '../src/registry.js';
 import '../src/index.js';
 
 test('内置模块已注册', () => {
-    assert.deepEqual(list(), ['audio', 'calendar', 'code', 'geojson', 'hex', 'html', 'image', 'json', 'markdown', 'subtitle', 'text', 'video', 'xml']);
+    assert.deepEqual(list(), ['audio', 'calendar', 'code', 'geojson', 'hex', 'html', 'image', 'json', 'markdown', 'notebook', 'subtitle', 'text', 'video', 'xml']);
     assert.equal(typeof get('text').render, 'function');
     assert.equal(has('markdown'), true);
     assert.equal(typeof get('markdown').render, 'function');

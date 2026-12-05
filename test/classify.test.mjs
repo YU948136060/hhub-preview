@@ -31,6 +31,7 @@ test('文档/结构化/代码分类', () => {
     assert.equal(previewKind('.env').kind, 'code');
     assert.equal(previewKind('notes.txt').kind, 'text');
     assert.equal(previewKind('a.geojson').kind, 'geojson');
+    assert.equal(previewKind('a.ipynb').kind, 'notebook');
     assert.equal(previewKind('a.ics').kind, 'calendar');
     assert.equal(previewKind('a.vcf').kind, 'calendar');
     assert.equal(previewKind('a.srt').kind, 'subtitle');

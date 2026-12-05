@@ -116,3 +116,17 @@
 .hpv-vcf-photo { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
 .hpv-vcf-initials { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 209, 102, .18); color: var(--hpv-accent); font-weight: 700; }
 .hpv-vcf-namebox { min-width: 0; }
+
+.hpv-nb { display: flex; flex-direction: column; gap: 8px; }
+.hpv-nb-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.hpv-nb-meta, .hpv-nb-counts { color: var(--hpv-muted); font-size: 12px; }
+.hpv-nb-warn { padding: 6px 9px; border-radius: 6px; background: rgba(255, 209, 102, .08); color: var(--hpv-accent); font-size: 12px; }
+.hpv-nb-cell { padding: 8px 10px; border: 1px solid var(--hpv-border); border-radius: 8px; background: rgba(127, 127, 127, .03); }
+.hpv-nb-bar { display: flex; gap: 8px; margin-bottom: 6px; color: var(--hpv-muted); font-size: 11px; }
+.hpv-nb-kind { color: #9dd7ff; }
+.hpv-nb-exec { margin-left: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.hpv-nb-src, .hpv-nb-out { margin: 0; padding: 6px 8px; border-radius: 6px; background: #0b0d10; white-space: pre-wrap; overflow-wrap: anywhere; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.hpv-nb-out { margin-top: 6px; }
+.hpv-nb-out.is-err { color: #ff9b9b; background: rgba(255, 80, 80, .08); }
+.hpv-nb-img { display: block; max-width: 100%; margin-top: 6px; background: #fff; }
+.hpv-nb-md { margin-top: 4px; }

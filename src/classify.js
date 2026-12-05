@@ -47,6 +47,7 @@ export function previewKind(name, fileType, size) {   // eslint-disable-line no-
     if (ARCHIVE.has(ext) || ft === 'archive') return { kind: 'archive' };
     if (SUBTITLE.has(ext)) return { kind: 'subtitle' };
     if (ext === 'pdf') return { kind: 'pdf' };
+    if (ext === 'ipynb') return { kind: 'notebook' };
     if (ext === 'geojson') return { kind: 'geojson' };
     if (ext === 'ics' || ext === 'vcf') return { kind: 'calendar' };
     if (ext === 'md' || ext === 'markdown') return { kind: 'markdown' };

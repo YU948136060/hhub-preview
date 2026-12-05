@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.3 — 2026-12-05
+
+- 新增 `notebook`：Jupyter nbformat 4.x（兼容 3 worksheets）单元格/输出解析；
+  Markdown/代码高亮可注入，HTML/SVG 输出默认不渲染；不执行代码。
+- 分类新增 `notebook` kind；测试 **25/0**（新增 5 条）。
+- 夹具：`test/fixtures/notebook/sample.ipynb`。
+
 ## 0.3.2 — 2026-12-05
 
 - 新增 `calendar`：iCalendar（VEVENT/VTODO/VJOURNAL、折行、UTC/日期/TZID、DURATION、
