@@ -6,7 +6,8 @@
 [![test](https://github.com/YU948136060/hhub-preview/actions/workflows/test.yml/badge.svg)](https://github.com/YU948136060/hhub-preview/actions/workflows/test.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-`hhub-preview` 从 [HHub](https://github.com/YU948136060/HHub) 的在线预览子系统抽出。
+`hhub-preview` 从 HHub 的在线预览子系统抽出。HHub 主体不是公开仓库，
+本项目只包含可独立开源的前端预览核心。
 目标不是再写一个“全能查看器”，而是把 **文件分类 → 模块分发 → 安全边界** 做成可独立
 复用、可逐格式迁移的薄核心。
 
@@ -16,7 +17,7 @@
   图片/音视频/压缩包/PDF/Markdown/JSON/XML/HTML/字幕的 kind 识别；
 - **内置模块**：`text`、`code`、`image`、`json`（可折叠树）、`xml`（DOM 树）、`hex`、
   `audio`/`video`（原生控件）、`html`（无脚本 sandbox）、`markdown`（宿主渲染器入口）、
-  `subtitle`（ASS/SSA/LRC/SRT/VTT 时间轴）；
+  `subtitle`（ASS/SSA/LRC/SRT/VTT 时间轴）、`geojson`（Canvas 地图，拖拽/缩放/JSON 切换）；
 - **扩展点**：`opts.highlight(text, ext)` 接代码高亮；`opts.renderMarkdown(text, ctx)` 接 Markdown 渲染器；
 - **注册表**：`register(kind, module)` 可替换/新增格式；未注册的文本类格式自动退化为纯文本；
 - **安全默认**：只读 `Blob`，不 fetch、不 eval、不把文件内容当 `innerHTML`，
@@ -116,8 +117,8 @@ src/
   code-extensions.js 170 扩展名 / 49 特殊文件名
   registry.js        kind → module
   mount.js           容器挂载、清理、错误呈现
-  formats/           subtitle（纯解析，无 DOM）
-  viewers/           text/code/image/json/xml/hex/audio/video/html/markdown/subtitle
+  formats/           subtitle / geojson（纯解析，无 DOM）
+  viewers/           text/code/image/json/xml/hex/audio/video/html/markdown/subtitle/geojson
 demo/                无构建演示
 docs/                架构、模块契约、格式矩阵、路线
 test/                node --test

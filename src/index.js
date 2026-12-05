@@ -11,6 +11,7 @@ import { video } from './viewers/video.js';
 import { html } from './viewers/html.js';
 import { markdown } from './viewers/markdown.js';
 import { subtitle } from './viewers/subtitle.js';
+import { geojson } from './viewers/geojson.js';
 
 function builtin(kind, mod) {
     if (!get(kind)) register(kind, mod);
@@ -27,8 +28,9 @@ builtin('video', video);
 builtin('html', html);
 builtin('markdown', markdown);
 builtin('subtitle', subtitle);
+builtin('geojson', geojson);
 
 export { register, unregister, get, has, list, registry } from './registry.js';
 export { previewKind, extOf, baseName, isCodeName, isTextKind, formatBytes } from './classify.js';
 export { mount, destroy } from './mount.js';
-export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle };
+export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson };

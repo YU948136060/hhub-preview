@@ -1,0 +1,46 @@
+{
+  "type": "FeatureCollection",
+  "name": "HHub GeoJSON 测试图",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": { "name": "测试多边形", "kind": "polygon", "fill": "#3b82f6", "stroke": "#93c5fd" },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [[100, 20], [130, 20], [130, 50], [100, 50], [100, 20]],
+          [[110, 30], [120, 30], [120, 40], [110, 40], [110, 30]]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "测试线", "kind": "line", "stroke": "#f59e0b" },
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [[90, 10], [105, 25], [120, 15], [140, 35]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "测试点", "kind": "point", "marker-color": "#22c55e", "note": "点击这里应弹出属性" },
+      "geometry": { "type": "Point", "coordinates": [115, 45] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "多点", "kind": "points" },
+      "geometry": { "type": "MultiPoint", "coordinates": [[95, 40], [125, 10]] }
+    },
+    {
+      "type": "Feature",
+      "properties": { "name": "多面", "kind": "polygons", "fill": "#a78bfa", "stroke": "#c4b5fd" },
+      "geometry": {
+        "type": "MultiPolygon",
+        "coordinates": [
+          [[[70, 5], [85, 5], [85, 15], [70, 15], [70, 5]]],
+          [[[135, 5], [145, 5], [145, 12], [135, 12], [135, 5]]]
+        ]
+      }
+    }
+  ]
+}

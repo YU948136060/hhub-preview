@@ -88,3 +88,13 @@
 .hpv-btn { padding: 3px 10px; border: 1px solid var(--hpv-border); border-radius: 6px; background: transparent; color: inherit; cursor: pointer; }
 .hpv-sub-play { padding: 3px 10px; border: 1px solid rgba(255, 209, 102, .55); border-radius: 6px; background: transparent; color: var(--hpv-accent); cursor: pointer; }
 .hpv-sub-speed { padding: 2px 6px; border: 1px solid var(--hpv-border); border-radius: 6px; background: var(--hpv-bg); color: inherit; }
+
+.hpv-geo { display: flex; flex-direction: column; gap: 8px; }
+.hpv-geo-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.hpv-geo-title { font-weight: 700; }
+.hpv-geo-note { color: var(--hpv-muted); font-size: 12px; }
+.hpv-geo-actions { display: flex; gap: 6px; margin-left: auto; }
+.hpv-geo-map { position: relative; height: 420px; border: 1px solid var(--hpv-border); border-radius: 8px; overflow: hidden; background: #0b0d10; }
+.hpv-geo-canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.hpv-geo-canvas:active { cursor: grabbing; }
+.hpv-geo-json { max-height: 60vh; overflow: auto; margin: 0; }

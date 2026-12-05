@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1 — 2026-12-05
+
+- 新增 `geojson`：纯解析/包围盒/点线面统计（`src/formats/geojson.js`）+
+  Canvas 地图 viewer（墨卡托、适应/缩放/拖拽、JSON 切换）；30MB / 3000 要素上限。
+- 分类新增 `geojson` kind；测试 **17/0**（新增 5 条）。
+- 移除不存在的 HHub GitHub 链接：HHub 主体非公开仓库，NOTICE/README 只保留项目事实。
+
 ## 0.3.0 — 2026-12-05
 
 - 新增 `subtitle`：ASS/SSA、LRC、SRT、VTT 纯解析（`src/formats/subtitle.js`）+
