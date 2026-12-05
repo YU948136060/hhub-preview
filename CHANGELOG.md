@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0 — 2026-12-05
+
+- 新增 `font`：TTF/OTF/WOFF1 元数据（name/head/maxp/cmap）、码位/汉字覆盖统计；
+  FontFace 样张（多字号/中英混排）；WOFF2 只识别容器并交给浏览器渲染；
+  不解析 WOFF2 的 Brotli 表，保持零依赖。
+- 分类新增 `font` kind；测试 **41/0**（新增 3 条）。
+- 夹具：`test/fixtures/font/sample.ttf`（JetBrains Mono）。
+
 ## 0.3.7 — 2026-12-05
 
 - 新增 `archive`：宿主 adapter 驱动的归档列表

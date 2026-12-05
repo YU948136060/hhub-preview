@@ -51,6 +51,7 @@ export function previewKind(name, fileType, size) {   // eslint-disable-line no-
     if (ext === 'musicxml' || ext === 'mxl') return { kind: 'musicxml' };
     if (ext === 'fb2') return { kind: 'fb2' };
     if (ext === 'ofd') return { kind: 'ofd' };
+    if (ext === 'ttf' || ext === 'otf' || ext === 'woff' || ext === 'woff2') return { kind: 'font' };
     if (ext === 'geojson') return { kind: 'geojson' };
     if (ext === 'ics' || ext === 'vcf') return { kind: 'calendar' };
     if (ext === 'md' || ext === 'markdown') return { kind: 'markdown' };

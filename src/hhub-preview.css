@@ -203,3 +203,18 @@
 .hpv-archive-size { margin-left: auto; flex: 0 0 auto; color: var(--hpv-muted); font-size: 11px; }
 .hpv-archive-sub { padding-top: 8px; }
 .hpv-archive-preview { margin-top: 8px; }
+
+.hpv-font { display: flex; flex-direction: column; gap: 10px; }
+.hpv-font-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.hpv-font-name { margin: 0; font-size: 20px; }
+.hpv-font-badges { display: flex; flex-wrap: wrap; gap: 8px; color: var(--hpv-muted); font-size: 12px; }
+.hpv-font-badge { padding: 1px 7px; border: 1px solid var(--hpv-border); border-radius: 999px; color: var(--hpv-accent); }
+.hpv-font-note { color: var(--hpv-muted); font-size: 12px; }
+.hpv-font-info { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 14px; }
+.hpv-font-row { display: flex; gap: 8px; font-size: 12px; }
+.hpv-font-label { flex: 0 0 80px; color: var(--hpv-muted); }
+.hpv-font-value { min-width: 0; overflow-wrap: anywhere; }
+.hpv-font-stage { padding: 14px; border: 1px solid var(--hpv-border); border-radius: 8px; background: #0b0d10; }
+.hpv-font-s1 { font-size: 30px; line-height: 1.4; }
+.hpv-font-s2 { margin-top: 8px; font-size: 18px; color: #9dd7ff; }
+.hpv-font-s3 { margin-top: 8px; font-size: 16px; color: var(--hpv-muted); }
