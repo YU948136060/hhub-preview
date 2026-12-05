@@ -1,4 +1,4 @@
-# 格式矩阵（v0.1）
+# 格式矩阵（v0.2）
 
 ## 已内置模块
 
@@ -10,16 +10,18 @@
 | `json` | `viewers/json.js` | 可折叠树；对象/数组/原始值 | 20000 节点 |
 | `xml` | `viewers/xml.js` | DOMParser 树 + 属性 | 20000 元素 |
 | `hex` | `viewers/hex.js` | 16 字节/行 + ASCII；未知二进制兜底 | 1MB 显示 |
+| `audio` | `viewers/audio.js` | 原生 `<audio controls>` + blob URL；类型按扩展名补 | 浏览器 |
+| `video` | `viewers/video.js` | 原生 `<video controls>` + blob URL；类型按扩展名补 | 浏览器 |
+| `html` | `viewers/html.js` | `iframe sandbox=""` + CSP；禁脚本/网络 | 5MB |
+| `markdown` | `viewers/markdown.js` | 宿主 `opts.renderMarkdown`；未注入时纯文本 | 20MB |
 
-## 已分类但未内置
+## 有 kind、但模块未内置/可选
 
 | kind | 典型格式 | 现状 |
 |---|---|---|
-| `markdown` | `.md/.markdown` | 未注册时退化为 text；渲染器待迁移 |
-| `html` | `.html/.htm/.mhtml` | 未注册；需宿主沙箱/消毒 |
 | `pdf` | `.pdf` | 未注册；计划 PDF.js 可选模块 |
 | `archive` | `.zip/.7z/.rar/.tar…` | 未注册；需宿主 adapter |
-| `video` / `audio` | `.mp4/.webm/.mp3…` | 未注册；计划原生播放模块 |
+| `html` | `.mhtml/.mht` | 只按 HTML 文本进 sandbox；**不支持 MHTML 解包** |
 | `model` 等 | `.glb/.gltf/.obj…` | 未分类；后续 registry 扩展 |
 
 ## 分类规则
@@ -27,7 +29,7 @@
 1. 扩展名优先（小写，不带点）；
 2. 代码特殊文件名（`.env`、`Makefile`、`CMakeLists.txt`、`requirements*.txt`）判为 code；
 3. `fileType` 兜底：`image/video/audio/archive/text`；
-4. 含 NUL/未知扩展名默认 `hex`；
+4. 未知扩展名/二进制默认 `hex`；
 5. 扩展名清单来自 HHub `preview/code_registry.json`（170 ext / 49 files）。
 
 ## 文本解码

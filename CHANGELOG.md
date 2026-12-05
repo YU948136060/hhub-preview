@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.2.0 — 2026-12-05
+
+- 新增 `audio` / `video`：原生控件 + blob URL + 销毁时暂停/回收；按扩展名补 MIME。
+- 新增 `html`：`iframe sandbox=""` + CSP（禁脚本/网络/表单），5MB 上限。
+- 新增 `markdown`：注册入口；解析器由宿主 `opts.renderMarkdown(text, ctx)` 注入，
+  未注入/失败时安全退化为纯文本。
+- 新增 `opts.highlight(text, ext, ctx)` 代码高亮 hook；高亮结果必须是 DOM 节点，
+  失败回退纯文本。
+- 测试仍为 Node 纯逻辑；浏览器 smoke 覆盖 10 个内置模块。
+
+## 0.1.0 — 2026-12-05
+
+- 首个公开版本：分类（170 扩展名 + 49 特殊文件名）、registry、`mount/destroy`、
+  text/code/image/json/xml/hex、无构建 demo、Node 测试、GitHub Actions。

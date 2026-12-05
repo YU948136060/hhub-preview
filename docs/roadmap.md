@@ -7,15 +7,16 @@
 - text/code/image/json/xml/hex 六个内置模块；
 - 无构建 demo、Node 测试、GitHub Actions。
 
-## v0.2 文本与容器
+## v0.2 文本与容器（2026-12-05，部分完成）
 
-| 模块 | 说明 |
-|---|---|
-| `markdown` | 接入独立 Markdown 解析器（wasm 或宿主注入），代码块高亮走 adapter |
-| `code` 高亮 adapter | 宿主传 `highlight(text, lang)`；不把高亮库打进核心 |
-| `audio` / `video` | 原生 `<audio>/<video>` + 对象 URL + 销毁回收 |
-| `html` | iframe `sandbox` 模块；消毒由宿主/独立 sanitizer 提供 |
-| `archive` | 只定义 adapter：`list(rec)` / `extract(rec, path)`，不绑定 7z 后端 |
+| 模块 | 状态 | 说明 |
+|---|---|---|
+| `markdown` | ✅ 入口 | 已注册；解析器由宿主 `opts.renderMarkdown` 注入，未注入退化为 text |
+| `code` 高亮 adapter | ✅ | 宿主传 `highlight(text, ext)`；不把高亮库打进核心 |
+| `audio` / `video` | ✅ | 原生 `<audio>/<video>` + 对象 URL + 销毁回收 |
+| `html` | ✅ | iframe `sandbox=""` + CSP；禁脚本/网络 |
+| `archive` | ⏳ | 只定义 adapter：`list(rec)` / `extract(rec, path)`，不绑定 7z 后端 |
+| Markdown 解析器本体 | ⏳ | 计划接入独立 wasm/纯 JS 模块，作为可选 peer |
 
 ## v0.3 纯解析器（低耦合，优先迁移）
 

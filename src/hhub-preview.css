@@ -63,3 +63,7 @@
 }
 .hpv-xml-text { margin-left: 14px; color: #cfd8dc; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
 .hpv-hex { font-size: 12px; }
+
+.hpv-audio { width: 100%; margin: 8px 0; }
+.hpv-video { display: block; width: 100%; max-height: 70vh; margin: 0 auto; background: #000; }
+.hpv-html { display: block; width: 100%; height: 70vh; border: 1px solid var(--hpv-border); border-radius: 8px; background: #fff; }

@@ -6,6 +6,10 @@ import { image } from './viewers/image.js';
 import { json } from './viewers/json.js';
 import { xml } from './viewers/xml.js';
 import { hex } from './viewers/hex.js';
+import { audio } from './viewers/audio.js';
+import { video } from './viewers/video.js';
+import { html } from './viewers/html.js';
+import { markdown } from './viewers/markdown.js';
 
 function builtin(kind, mod) {
     if (!get(kind)) register(kind, mod);
@@ -17,8 +21,12 @@ builtin('image', image);
 builtin('json', json);
 builtin('xml', xml);
 builtin('hex', hex);
+builtin('audio', audio);
+builtin('video', video);
+builtin('html', html);
+builtin('markdown', markdown);
 
 export { register, unregister, get, has, list, registry } from './registry.js';
 export { previewKind, extOf, baseName, isCodeName, isTextKind, formatBytes } from './classify.js';
 export { mount, destroy } from './mount.js';
-export { text, code, image, json, xml, hex };
+export { text, code, image, json, xml, hex, audio, video, html, markdown };
