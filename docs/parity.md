@@ -31,6 +31,26 @@
 
 图例：✅ 对齐；🟡 部分/需宿主注入；⛔ 明确不在本库范围。
 
+## 本地 parity 工具
+
+```bash
+HHUB_ROOT=/path/to/HHub npm run parity
+```
+
+`tools/parity-hhub.mjs` 直接 import 两边的纯解析器，对同一夹具做 deep-equal。当前 **24/24**：
+
+- 字幕 4（SRT/VTT/ASS/LRC）
+- ICS/VCF 2
+- GeoJSON 3（features/stats/bounds）
+- MusicXML 1
+- Notebook 1
+- FB2 1
+- OFD 4（catalog/document/page/resources）
+- MOBI 3（HUFF/KF8 固定/非固定）
+- Sheet 1、DB 3、PDF 1
+
+不依赖 DOM；没有 HHub 源码时脚本明确跳过（退出 0），不进 CI。
+
 ## parity 测试缺口
 
 - 还没有“同一夹具在 HHub 与本库输出一致”的自动测试；

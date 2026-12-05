@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 — 2026-12-05
+
+- 新增 `tools/parity-hhub.mjs` + `npm run parity`
+  - 直接 import HHub 与 hhub-preview 的纯解析器
+  - 同一夹具 deep-equal：字幕/ICS/VCF/GeoJSON/MusicXML/Notebook/FB2/OFD/MOBI/Sheet/DB/PDF
+  - 当前 **24/24**；无 HHub 源码时明确跳过
+- 文档：`docs/parity.md` 增加运行方式与覆盖清单。
+
 ## 0.5.0 — 2026-12-05
 
 - KF8 固定布局

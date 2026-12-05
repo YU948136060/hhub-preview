@@ -29,6 +29,7 @@
 
 尚未内置（可注册）：PDF、压缩包、Office、电子书、3D、完整 Markdown 解析器本体等。
 迁移路线见 [docs/roadmap.md](docs/roadmap.md)，HHub parity 矩阵见 [docs/parity.md](docs/parity.md)。
+本地有 HHub 源码时：`HHUB_ROOT=/path/to/HHub npm run parity`（当前 24/24）。
 
 ## 快速开始
 
