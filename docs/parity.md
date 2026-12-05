@@ -25,6 +25,7 @@
 | pdf | `pdf` | ✅ | PDF.js Canvas + 文本层 |
 | 3D | `model` | ✅ | GLB/自包含 GLTF/STL/OBJ；PLY/FBX/3MF 待 |
 | MOBI | `mobi` | 🟡 | KF8 章节/目录/固定布局缩放+双页；进度/区域放大待 |
+| EPUB | `epub` | 🟡 | 章节/图片；媒体叠加/CFI/固定布局缩放待 |
 | Office | — | ⛔ | 依赖后端 LibreOffice，属于宿主 |
 | HTML 沙箱 | — | ⛔ | HHub 的 `/html` 是宿主能力，不属于本库 |
 | `/html` 能力桥 | — | ⛔ | 聊天/权限/通道，属于 HHub |

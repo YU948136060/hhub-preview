@@ -25,6 +25,7 @@ test('图片/音视频/压缩包分类', () => {
     assert.equal(previewKind('a.stl').kind, 'model');
     assert.equal(previewKind('a.mobi').kind, 'mobi');
     assert.equal(previewKind('a.azw3').kind, 'mobi');
+    assert.equal(previewKind('a.epub').kind, 'epub');
 });
 
 test('文档/结构化/代码分类', () => {
@@ -48,6 +49,7 @@ test('文档/结构化/代码分类', () => {
     assert.equal(previewKind('a.stl').kind, 'model');
     assert.equal(previewKind('a.mobi').kind, 'mobi');
     assert.equal(previewKind('a.azw3').kind, 'mobi');
+    assert.equal(previewKind('a.epub').kind, 'epub');
     assert.equal(previewKind('a.db').kind, 'db');
     assert.equal(previewKind('a.xlsx').kind, 'sheet');
     assert.equal(previewKind('a.csv').kind, 'sheet');

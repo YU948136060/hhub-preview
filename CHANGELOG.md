@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.5.2 — 2026-12-05
+
+- 新增 `epub`：EPUB 2/3 章节阅读
+  - container.xml → OPF → metadata/manifest/spine
+  - 章节 XHTML 在 `sandbox=""` iframe 中渲染
+  - `<img>` 相对资源从 ZIP 内联成 data:；脚本/iframe/on* 移除
+  - CSP 仅 data: 图片/字体；不联网
+  - 16MB/章上限
+- 分类新增 `epub`。
+- 测试 **67/0**（新增 3 条）；浏览器 smoke 验证 4 章、切换、销毁。
+- 夹具：`test/fixtures/ebooks/full-capability.epub`。
+
 ## 0.5.1 — 2026-12-05
 
 - 新增 `tools/parity-hhub.mjs` + `npm run parity`

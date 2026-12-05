@@ -26,6 +26,7 @@ import { sheet } from './viewers/sheet.js';
 import { pdf } from './viewers/pdf.js';
 import { model3d } from './viewers/model3d.js';
 import { mobi } from './viewers/mobi.js';
+import { epub } from './viewers/epub.js';
 
 function builtin(kind, mod) {
     if (!get(kind)) register(kind, mod);
@@ -57,9 +58,10 @@ builtin('sheet', sheet);
 builtin('pdf', pdf);
 builtin('model', model3d);
 builtin('mobi', mobi);
+builtin('epub', epub);
 
 export { register, unregister, get, has, list, registry } from './registry.js';
 export { previewKind, extOf, baseName, isCodeName, isTextKind, formatBytes } from './classify.js';
 export { mount, destroy } from './mount.js';
 export { createHHubAdapter, mountHHub, toPreviewRec, createArchiveAdapter } from './adapters/hhub.js';
-export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar, notebook, musicxml, fb2, ofd, archive, font, comic, raster, db, sheet, pdf, model3d, mobi };
+export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar, notebook, musicxml, fb2, ofd, archive, font, comic, raster, db, sheet, pdf, model3d, mobi, epub };

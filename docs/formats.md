@@ -30,6 +30,7 @@
 | `pdf` | `viewers/pdf.js` | PDF.js Canvas + 文本层；翻页/缩放/适合宽度 | 50MB |
 | `model` | `viewers/model3d.js` | GLB/GLTF/STL/OBJ；Orbit 旋转/缩放/平移 | 100MB |
 | `mobi` | `viewers/mobi.js` | MOBI 6 / KF8：章节 HTML、固定布局缩放/双页 | 100MB |
+| `epub` | `viewers/epub.js` | EPUB 2/3：OPF/spine、章节 XHTML、图片内联 | 16MB/章 |
 
 ## 有 kind、但模块未内置/可选
 
@@ -52,6 +53,7 @@
 | `pdf` | `.pdf` | 已注册；懒加载 vendor PDF.js（Apache-2.0）；不执行 PDF 脚本 |
 | `model` | `.glb/.gltf/.stl/.obj` | 已注册；懒加载 vendor Three.js r160（MIT）；PLY/FBX/3MF 仍待 |
 | `mobi` | `.mobi/.azw/.azw3/.prc` | 已注册；KF8 章节/目录/图片/字体 data:；固定布局缩放未还原 |
+| `epub` | `.epub` | 已注册；CFI/媒体叠加/固定布局缩放未还原 |
 | `archive` | `.zip/.7z/.rar/.tar…` | 未注册；需宿主 adapter |
 | `html` | `.mhtml/.mht` | 只按 HTML 文本进 sandbox；**不支持 MHTML 解包** |
 | `model` 等 | `.glb/.gltf/.obj…` | 未分类；后续 registry 扩展 |

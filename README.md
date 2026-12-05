@@ -17,7 +17,7 @@
   图片/音视频/压缩包/PDF/Markdown/JSON/XML/HTML/字幕的 kind 识别；
 - **内置模块**：`text`、`code`、`image`、`json`（可折叠树）、`xml`（DOM 树）、`hex`、
   `audio`/`video`（原生控件）、`html`（无脚本 sandbox）、`markdown`（宿主渲染器入口）、
-  `subtitle`（ASS/SSA/LRC/SRT/VTT 时间轴）、`geojson`（Canvas 地图，拖拽/缩放/JSON 切换）、`calendar`（ICS/VCF 日程/联系人卡片）、`notebook`（Jupyter 单元格/输出，不执行代码）、`musicxml`（声部/小节/音符结构）、`fb2`（FictionBook 2 阅读器）、`ofd`（OFD 版式，页面/文本/路径/图片）、`archive`（宿主 adapter 的归档列表/嵌套预览）、`font`（TTF/OTF/WOFF 元数据 + 样张）、`comic`（CBZ 漫画阅读）、`raster`（ICNS / TIFF）、`db`（SQLite，只读查询）、`sheet`（xlsx/xls/ods/csv/tsv）、`pdf`（PDF.js 页面/文本层）、`model`（GLB/GLTF/STL/OBJ 3D）、`mobi`（MOBI 6 / KF8，固定布局缩放/双页）；
+  `subtitle`（ASS/SSA/LRC/SRT/VTT 时间轴）、`geojson`（Canvas 地图，拖拽/缩放/JSON 切换）、`calendar`（ICS/VCF 日程/联系人卡片）、`notebook`（Jupyter 单元格/输出，不执行代码）、`musicxml`（声部/小节/音符结构）、`fb2`（FictionBook 2 阅读器）、`ofd`（OFD 版式，页面/文本/路径/图片）、`archive`（宿主 adapter 的归档列表/嵌套预览）、`font`（TTF/OTF/WOFF 元数据 + 样张）、`comic`（CBZ 漫画阅读）、`raster`（ICNS / TIFF）、`db`（SQLite，只读查询）、`sheet`（xlsx/xls/ods/csv/tsv）、`pdf`（PDF.js 页面/文本层）、`model`（GLB/GLTF/STL/OBJ 3D）、`mobi`（MOBI 6 / KF8，固定布局缩放/双页）、`epub`（EPUB 2/3 章节）；
 - **扩展点**：`opts.highlight(text, ext)` 接代码高亮；`opts.renderMarkdown(text, ctx)` 接 Markdown 渲染器；
 - **注册表**：`register(kind, module)` 可替换/新增格式；未注册的文本类格式自动退化为纯文本；
 - **安全默认**：只读 `Blob`，不 fetch、不 eval、不把文件内容当 `innerHTML`，
@@ -159,7 +159,7 @@ src/
   mount.js           容器挂载、清理、错误呈现
   formats/           subtitle / geojson / calendar / notebook / musicxml / fb2 / ofd / zip / font / comic / icns / db_data / sheet_data / pdf_util / mobi_parse（纯解析，无 DOM）
   adapters/          HHub 风格宿主适配器
-  viewers/           text/code/image/json/xml/hex/audio/video/html/markdown/subtitle/geojson/calendar/notebook/musicxml/fb2/ofd/archive/font/comic/raster/db/sheet/pdf/model3d/mobi
+  viewers/           text/code/image/json/xml/hex/audio/video/html/markdown/subtitle/geojson/calendar/notebook/musicxml/fb2/ofd/archive/font/comic/raster/db/sheet/pdf/model3d/mobi/epub
 demo/                无构建演示
 docs/                架构、模块契约、格式矩阵、路线
 test/                node --test

@@ -306,3 +306,15 @@
 .hpv-mobi-stage { display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .hpv-mobi-framewrap { position: relative; flex: 0 0 auto; overflow: hidden; width: 100%; height: 100%; }
 .hpv-mobi-frame.is-fixed { position: absolute; top: 0; left: 0; }
+
+.hpv-epub { display: flex; flex-direction: column; gap: 8px; }
+.hpv-epub-head { display: flex; flex-direction: column; gap: 2px; }
+.hpv-epub-title { margin: 0; font-size: 20px; }
+.hpv-epub-creator { color: #9dd7ff; font-size: 13px; }
+.hpv-epub-meta { color: var(--hpv-muted); font-size: 12px; }
+.hpv-epub-nav { display: flex; align-items: center; gap: 8px; }
+.hpv-epub-select { flex: 1 1 auto; min-width: 0; padding: 3px 6px; border: 1px solid var(--hpv-border); border-radius: 6px; background: #0b0d10; color: inherit; }
+.hpv-epub-pos { color: var(--hpv-muted); font-size: 12px; white-space: nowrap; }
+.hpv-epub-stage { height: 72vh; min-height: 320px; border: 1px solid var(--hpv-border); border-radius: 8px; overflow: hidden; background: #fff; }
+.hpv-epub-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.hpv-epub-note { color: var(--hpv-muted); font-size: 11px; }
