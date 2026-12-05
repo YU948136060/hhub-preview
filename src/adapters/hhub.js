@@ -13,11 +13,16 @@ import { mount, destroy } from '../mount.js';
 /** HHub 记录 → 本库 rec；只保留预览需要的字段。 */
 export function toPreviewRec(rec, blob) {
     if (!rec) throw new Error('缺少记录');
+    let meta = {};
+    if (rec.metadata_json) {
+        try { meta = typeof rec.metadata_json === 'string' ? JSON.parse(rec.metadata_json) : rec.metadata_json; }
+        catch (e) { meta = {}; }
+    }
     return {
-        name: String(rec.name || rec.filename || 'file'),
-        size: Number(rec.size) || (blob ? blob.size : 0),
+        name: String(rec.name || rec.filename || meta.filename || 'file'),
+        size: Number(rec.size) || Number(meta.size) || (blob ? blob.size : 0),
         blob: blob,
-        fileType: rec.fileType || '',
+        fileType: rec.fileType || rec.file_type || meta.file_type || '',
     };
 }
 

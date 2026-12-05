@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.2 — 2026-12-05
+
+- `toPreviewRec` 支持 HHub 消息形状：`metadata_json.filename/size/file_type`、
+  `resource_url`（真实消息里不叫 `url`）。
+- HHub 运行时验证通过：真登录 → 真上传 → 真文件消息 → adapter 挂载（2/0）。
+  验证脚本在 HHub `tools/browser/hhub_preview_adapter_e2e.mjs`，不在本仓库。
+- 测试仍 **67/0**（适配器测试加强），parity 26/26。
+
 ## 1.0.1 — 2026-12-05
 
 - parity 扩到 **26/26**：新增字体 TTF、ICNS 容器对比。

@@ -8,6 +8,10 @@ test('HHub 记录映射', () => {
     assert.deepEqual(rec, { name: 'a.txt', size: 99, blob, fileType: 'text' });
     assert.equal(toPreviewRec({ filename: 'b.bin' }, blob).name, 'b.bin');
     assert.equal(toPreviewRec({ name: 'c' }, blob).size, 5);
+    const msg = toPreviewRec({ metadata_json: JSON.stringify({ filename: 'm.txt', size: 7, file_type: 'text' }) }, blob);
+    assert.equal(msg.name, 'm.txt');
+    assert.equal(msg.size, 7);
+    assert.equal(msg.fileType, 'text');
     assert.throws(() => toPreviewRec(null), /缺少记录/);
 });
 
