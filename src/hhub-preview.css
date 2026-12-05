@@ -98,3 +98,21 @@
 .hpv-geo-canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 .hpv-geo-canvas:active { cursor: grabbing; }
 .hpv-geo-json { max-height: 60vh; overflow: auto; margin: 0; }
+
+.hpv-cal { display: flex; flex-direction: column; gap: 10px; }
+.hpv-cal-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.hpv-cal-meta { color: var(--hpv-muted); font-size: 12px; overflow-wrap: anywhere; }
+.hpv-cal-card { padding: 10px 12px; border: 1px solid var(--hpv-border); border-radius: 8px; background: rgba(127, 127, 127, .04); }
+.hpv-cal-card-head { display: flex; align-items: baseline; gap: 10px; }
+.hpv-cal-kind { margin-left: auto; color: var(--hpv-accent); font-size: 12px; }
+.hpv-cal-when { margin-top: 3px; color: #9dd7ff; font-size: 13px; }
+.hpv-cal-line { margin-top: 4px; color: var(--hpv-fg); font-size: 13px; overflow-wrap: anywhere; }
+.hpv-cal-note { margin-top: 6px; color: var(--hpv-muted); font-size: 13px; white-space: pre-line; }
+.hpv-cal-desc { margin-top: 6px; }
+.hpv-cal-desc summary { cursor: pointer; color: var(--hpv-muted); font-size: 12px; }
+.hpv-cal-desc-body { margin-top: 4px; color: var(--hpv-fg); font-size: 13px; white-space: pre-line; }
+.hpv-vcf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.hpv-vcf-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.hpv-vcf-photo { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+.hpv-vcf-initials { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 209, 102, .18); color: var(--hpv-accent); font-weight: 700; }
+.hpv-vcf-namebox { min-width: 0; }

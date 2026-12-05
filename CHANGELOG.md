@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.2 — 2026-12-05
+
+- 新增 `calendar`：iCalendar（VEVENT/VTODO/VJOURNAL、折行、UTC/日期/TZID、DURATION、
+  RRULE、VALARM、参与人）与 vCard 2.1/3.0/4.0（QP、PHOTO、ORG/TEL/EMAIL/ADR）。
+- 日历/联系人卡片视图；PHOTO 仅接受内嵌 `data:image/*`。
+- 分类新增 `calendar` kind；测试 **20/0**（新增 3 条）。
+- 夹具：`test/fixtures/calendar/`。
+
 ## 0.3.1 — 2026-12-05
 
 - 新增 `geojson`：纯解析/包围盒/点线面统计（`src/formats/geojson.js`）+

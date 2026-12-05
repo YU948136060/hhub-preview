@@ -12,6 +12,7 @@ import { html } from './viewers/html.js';
 import { markdown } from './viewers/markdown.js';
 import { subtitle } from './viewers/subtitle.js';
 import { geojson } from './viewers/geojson.js';
+import { calendar } from './viewers/calendar.js';
 
 function builtin(kind, mod) {
     if (!get(kind)) register(kind, mod);
@@ -29,8 +30,9 @@ builtin('html', html);
 builtin('markdown', markdown);
 builtin('subtitle', subtitle);
 builtin('geojson', geojson);
+builtin('calendar', calendar);
 
 export { register, unregister, get, has, list, registry } from './registry.js';
 export { previewKind, extOf, baseName, isCodeName, isTextKind, formatBytes } from './classify.js';
 export { mount, destroy } from './mount.js';
-export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson };
+export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar };
