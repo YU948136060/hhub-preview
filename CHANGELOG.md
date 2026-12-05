@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.5 — 2026-12-05
+
+- 新增 `fb2`：FictionBook 2 解析/阅读器
+  - 元数据、封面、`<binary>` 内嵌图片
+  - section/目录（无 id 自动 `auto-sN` 锚点）、注释 body
+  - p/subtitle/epigraph/cite/poem/table/image/empty
+  - emphasis/strong/strike/sub/sup/code/a/image 行内
+  - 站内脚注与目录跳转；外链只认 http(s)
+- 分类新增 `fb2` kind；测试 **34/0**（新增 5 条）。
+- 夹具：`test/fixtures/fb2/full_demo.fb2`。
+
 ## 0.3.4 — 2026-12-05
 
 - 新增 `musicxml`：MusicXML score-partwise 解析（part-list、measure、note、pitch/alter、

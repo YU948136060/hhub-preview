@@ -146,3 +146,34 @@
 .hpv-mxml-lyric { color: #9dd7ff; font-size: 11px; }
 .hpv-mxml-note.is-rest { opacity: .55; }
 .hpv-mxml-note.is-chord { border-style: dashed; }
+
+.hpv-fb2 { max-width: 820px; margin: 0 auto; }
+.hpv-fb2-head { text-align: center; padding: 8px 0 14px; }
+.hpv-fb2-book-title { margin: 0 0 4px; font-size: 22px; }
+.hpv-fb2-authors { color: #9dd7ff; font-size: 13px; }
+.hpv-fb2-meta { margin-top: 3px; color: var(--hpv-muted); font-size: 12px; }
+.hpv-fb2-cover { display: block; max-width: 220px; max-height: 320px; margin: 12px auto 0; border-radius: 6px; }
+.hpv-fb2-annotation { margin: 0 0 14px; padding: 10px 12px; border-left: 3px solid var(--hpv-accent); background: rgba(255, 209, 102, .05); color: var(--hpv-muted); font-size: 13px; }
+.hpv-fb2-toc { margin: 0 0 18px; padding: 10px 12px; border: 1px solid var(--hpv-border); border-radius: 8px; }
+.hpv-fb2-toc-title { margin-bottom: 6px; color: var(--hpv-accent); font-size: 12px; }
+.hpv-fb2-toc-item { display: block; padding: 2px 0; color: #9dd7ff; font-size: 13px; text-decoration: none; }
+.hpv-fb2-toc-level-2 { padding-left: 14px; }
+.hpv-fb2-toc-level-3 { padding-left: 28px; }
+.hpv-fb2-content { font-size: 15px; line-height: 1.8; }
+.hpv-fb2-section { margin-bottom: 14px; }
+.hpv-fb2-title { margin: 18px 0 8px; font-size: 18px; }
+.hpv-fb2-level-2 .hpv-fb2-title { font-size: 16px; }
+.hpv-fb2-p { margin: 0 0 8px; }
+.hpv-fb2-subtitle { margin: 12px 0 6px; color: var(--hpv-accent); font-size: 14px; }
+.hpv-fb2-quote { margin: 8px 0; padding-left: 12px; border-left: 2px solid var(--hpv-border); color: var(--hpv-muted); }
+.hpv-fb2-poem { margin: 8px 0; font-style: italic; }
+.hpv-fb2-stanza { margin-bottom: 8px; }
+.hpv-fb2-stanza p { margin: 0; }
+.hpv-fb2-img { display: block; max-width: 100%; margin: 8px auto; }
+.hpv-fb2-cover, .hpv-fb2-img { background: #fff; }
+.hpv-fb2-missing { color: var(--hpv-muted); font-size: 12px; }
+.hpv-fb2-table { border-collapse: collapse; margin: 8px 0; }
+.hpv-fb2-table td { padding: 3px 8px; border: 1px solid var(--hpv-border); }
+.hpv-fb2-empty { height: 8px; }
+.hpv-fb2-link { color: #9dd7ff; }
+.hpv-fb2-notes-title { margin-top: 24px; font-size: 18px; }
