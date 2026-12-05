@@ -56,4 +56,4 @@ await hhub.mount(document.querySelector('#viewer'), fileRecord);
 浏览器 smoke：文本 + 11 条目归档均通过。仍未在 HHub 运行时做真实消息记录验证。
 
 - HHub 运行时已验证：`tools/browser/hhub_preview_adapter_e2e.mjs` 真登录、真上传、真文件消息，
-  adapter 挂载成功（2/0）。
+  adapter 挂载成功（4/0：文本 + 真实 ZIP 后端归档，含嵌套图片预览）。
