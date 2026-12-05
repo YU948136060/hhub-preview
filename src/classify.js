@@ -48,6 +48,7 @@ export function previewKind(name, fileType, size) {   // eslint-disable-line no-
     if (ARCHIVE.has(ext) || ft === 'archive') return { kind: 'archive' };
     if (SUBTITLE.has(ext)) return { kind: 'subtitle' };
     if (ext === 'glb' || ext === 'gltf' || ext === 'stl' || ext === 'obj') return { kind: 'model' };
+    if (ext === 'mobi' || ext === 'azw' || ext === 'azw3' || ext === 'prc') return { kind: 'mobi' };
     if (ext === 'pdf') return { kind: 'pdf' };
     if (ext === 'ipynb') return { kind: 'notebook' };
     if (ext === 'musicxml' || ext === 'mxl') return { kind: 'musicxml' };
@@ -56,6 +57,7 @@ export function previewKind(name, fileType, size) {   // eslint-disable-line no-
     if (ext === 'ttf' || ext === 'otf' || ext === 'woff' || ext === 'woff2') return { kind: 'font' };
     if (ext === 'tif' || ext === 'tiff' || ext === 'icns') return { kind: 'raster' };
     if (ext === 'glb' || ext === 'gltf' || ext === 'stl' || ext === 'obj') return { kind: 'model' };
+    if (ext === 'mobi' || ext === 'azw' || ext === 'azw3' || ext === 'prc') return { kind: 'mobi' };
     if (ext === 'pdf') return { kind: 'pdf' };
     if (ext === 'db' || ext === 'sqlite' || ext === 'sqlite3' || ext === 's3db' || ext === 'sl3') return { kind: 'db' };
     if (['xlsx', 'xlsm', 'xlsb', 'xls', 'ods', 'fods', 'csv', 'tsv'].indexOf(ext) >= 0) return { kind: 'sheet' };

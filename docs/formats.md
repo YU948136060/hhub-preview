@@ -29,6 +29,7 @@
 | `sheet` | `viewers/sheet.js` | xlsx/xlsm/xlsb/xls/ods/fods/csv/tsv；多 sheet/合并/样式 | 30MB / 500 行 × 100 列 |
 | `pdf` | `viewers/pdf.js` | PDF.js Canvas + 文本层；翻页/缩放/适合宽度 | 50MB |
 | `model` | `viewers/model3d.js` | GLB/GLTF/STL/OBJ；Orbit 旋转/缩放/平移 | 100MB |
+| `mobi` | `viewers/mobi.js` | MOBI v6/PalmDOC/HUFF 基础文本（HTML→纯文本） | 100MB / 显示 2MB |
 
 ## 有 kind、但模块未内置/可选
 
@@ -50,6 +51,7 @@
 | `sheet` | `.xlsx/.xls/.ods/.csv…` | 已注册；懒加载 vendor SheetJS（Apache-2.0） |
 | `pdf` | `.pdf` | 已注册；懒加载 vendor PDF.js（Apache-2.0）；不执行 PDF 脚本 |
 | `model` | `.glb/.gltf/.stl/.obj` | 已注册；懒加载 vendor Three.js r160（MIT）；PLY/FBX/3MF 仍待 |
+| `mobi` | `.mobi/.azw/.azw3/.prc` | 已注册；基础文本模式；KF8 版式/图片/目录/字体未还原 |
 | `archive` | `.zip/.7z/.rar/.tar…` | 未注册；需宿主 adapter |
 | `html` | `.mhtml/.mht` | 只按 HTML 文本进 sandbox；**不支持 MHTML 解包** |
 | `model` 等 | `.glb/.gltf/.obj…` | 未分类；后续 registry 扩展 |

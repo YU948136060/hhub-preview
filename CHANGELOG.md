@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.4.7 — 2026-12-05
+
+- 新增 `mobi`：MOBI/AZW3 基础文本预览
+  - PalmDB 记录表、PalmDOC 头、MOBI 头/EXTH
+  - PalmDOC LZ77 与 HUFF/CDIC 解压
+  - HTML → 纯文本（段落/换行/常见实体）
+  - 100MB 上限；显示前 2MB
+  - **限制**：KF8 版式/图片/目录/字体/进度未还原
+- 分类新增 `mobi`（mobi/azw/azw3/prc）。
+- 测试 **59/0**（新增 3 条）。
+- 夹具：`test/fixtures/ebooks/sample-huff.mobi`、`sample-combo.mobi`。
+
 ## 0.4.6 — 2026-12-05
 
 - 新增 `model`：3D 预览

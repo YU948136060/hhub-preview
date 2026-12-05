@@ -1,0 +1,36 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { readPdb, parsePalmDoc, parseMobiHeader, readText, decodeText } from '../src/formats/mobi_parse.js';
+
+const huff = new Uint8Array(readFileSync(new URL('./fixtures/ebooks/sample-huff.mobi', import.meta.url)));
+const combo = new Uint8Array(readFileSync(new URL('./fixtures/ebooks/sample-combo.mobi', import.meta.url)));
+
+test('HUFF/CDIC：PalmDB / MOBI 头 / 解压', () => {
+    const pdb = readPdb(huff);
+    const pd = parsePalmDoc(pdb.records[0]);
+    const m = parseMobiHeader(pdb.records[0]);
+    assert.equal(pd.compression, 17480);
+    assert.equal(pd.encryption, 0);
+    assert.equal(m.version, 6);
+    assert.equal(m.encoding, 65001);
+    assert.match(m.title, /HUFF/);
+    const text = decodeText(readText(pdb, 0, pd, m), m.encoding);
+    assert.match(text, /<html>/);
+    assert.ok(text.length > 300);
+});
+
+test('PalmDOC：标题/文本', () => {
+    const pdb = readPdb(combo);
+    const pd = parsePalmDoc(pdb.records[0]);
+    const m = parseMobiHeader(pdb.records[0]);
+    assert.equal(pd.compression, 2);
+    assert.equal(m.title, '测试电子书');
+    const text = decodeText(readText(pdb, 0, pd, m), m.encoding);
+    assert.match(text, /第一章/);
+});
+
+test('损坏/空文件拒绝', () => {
+    assert.throws(() => readPdb(new Uint8Array(10)), /PalmDB/);
+    assert.throws(() => readText({ records: [] }, 0, { compression: 99, textRecords: 1 }, null), /压缩类型/);
+});
