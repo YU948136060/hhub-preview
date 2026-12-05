@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0 — 2026-12-05
+
+首个 1.0：核心 API、27 个内置模块、adapter 原型、发布门禁稳定。
+
+- 文档补全：`docs/api.md`、`docs/security.md`、`CONTRIBUTING.md`、`SECURITY.md`
+- `package.json` 导出面整理：`builtins` / `adapters/*` / `formats/*` / `viewers/*`
+- 测试 **67/0**；live parity **24/24**；`release:check` 通过
+- 已知边界：Markdown 解析器需宿主注入；Office/HTML 沙箱属于 HHub 宿主；
+  HHub 运行时真实消息记录的 adapter 验证仍待完成
+
 ## 0.5.4 — 2026-12-05
 
 - adapter 真实浏览器存储验证：`demo/hhub-adapter.html`

@@ -173,6 +173,16 @@ HHub 是在线预览的完整宿主（聊天文件卡片、后端转换、wasm �
 本仓库只抽出可复用的前端核心与模块；HHub 仍保留其完整实现。两边不是 fork 关系，
 迁移一个格式时以“模块契约 + 测试”为准，见 [docs/architecture.md](docs/architecture.md)。
 
+## 更多文档
+
+- [API](docs/api.md)
+- [安全模型](docs/security.md)
+- [模块契约](docs/module-contract.md)
+- [格式矩阵](docs/formats.md)
+- [迁移/parity](docs/parity.md)
+- [发布流程](docs/release.md)
+- [贡献](CONTRIBUTING.md) · [安全政策](SECURITY.md)
+
 ## License
 
 Apache License 2.0，见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。

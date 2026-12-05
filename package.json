@@ -1,6 +1,6 @@
 {
   "name": "hhub-preview",
-  "version": "0.5.4",
+  "version": "1.0.0",
   "description": "Framework-free, registry-based file preview library in native ESM (text, code, image, JSON, XML, hex).",
   "type": "module",
   "license": "Apache-2.0",
@@ -15,15 +15,22 @@
   },
   "exports": {
     ".": "./src/index.js",
+    "./builtins": "./src/builtins.js",
     "./classify": "./src/classify.js",
     "./registry": "./src/registry.js",
+    "./adapters/*": "./src/adapters/*.js",
+    "./formats/*": "./src/formats/*.js",
     "./viewers/*": "./src/viewers/*.js",
     "./hhub-preview.css": "./src/hhub-preview.css"
   },
   "files": [
     "src",
+    "docs",
+    "demo",
     "LICENSE",
-    "README.md"
+    "NOTICE",
+    "README.md",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "test": "node --test test/*.test.mjs",
