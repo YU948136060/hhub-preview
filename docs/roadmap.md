@@ -1,0 +1,65 @@
+# 路线
+
+## v0.1 核心（已完成）
+
+- 分类（170 代码扩展名 + 特殊文件名）、`previewKind`；
+- 注册表、`mount/destroy`、错误呈现、清理函数；
+- text/code/image/json/xml/hex 六个内置模块；
+- 无构建 demo、Node 测试、GitHub Actions。
+
+## v0.2 文本与容器
+
+| 模块 | 说明 |
+|---|---|
+| `markdown` | 接入独立 Markdown 解析器（wasm 或宿主注入），代码块高亮走 adapter |
+| `code` 高亮 adapter | 宿主传 `highlight(text, lang)`；不把高亮库打进核心 |
+| `audio` / `video` | 原生 `<audio>/<video>` + 对象 URL + 销毁回收 |
+| `html` | iframe `sandbox` 模块；消毒由宿主/独立 sanitizer 提供 |
+| `archive` | 只定义 adapter：`list(rec)` / `extract(rec, path)`，不绑定 7z 后端 |
+
+## v0.3 纯解析器（低耦合，优先迁移）
+
+从 HHub 迁移无 DOM/无网络的部分，并补 Node 测试：
+
+- `geojson`：数据校验 + Canvas 渲染（渲染层可选）；
+- `subtitle`：SRT/VTT/ASS/LRC → cue 列表；
+- `calendar`：ICS/VCF 解析；
+- `ipynb`：Notebook JSON → 单元格模型；
+- `musicxml`：声部/小节/音符结构；
+- `fb2`：XML → 章节/图片模型；
+- `ofd`：JSZip + OFD XML 版式（可选 zip 模块）。
+
+## v0.4 重模块（可选 peer）
+
+| 模块 | 依赖 | 形态 |
+|---|---|---|
+| `pdf` | PDF.js | 宿主提供 vendor URL/worker |
+| `sheet` | SheetJS CE | 宿主提供 vendor URL |
+| `model3d` | Three.js | 宿主提供 loader URL |
+| `ebook` | JSZip + 自研解析 | 纯 JS 模块 |
+| `mobi` | 自研 | 纯 JS 模块 |
+| `raster` | UTIF / 自研 | 纯 JS/可选 wasm |
+| `font` | 自研 | 纯 JS + FontFace |
+| `db` | sql.js wasm | 宿主提供 wasm |
+
+## v0.5 HHub 适配层
+
+- `hhub-preview-adapter`：把 HHub 的 `rec`（IndexedDB、消息授权、`archiveChain`、
+  后端 `/api/file/*`）适配为本库的 `{name,size,blob}` 与模块 opts；
+- 逐格式 parity 测试：同一夹具在 HHub 与本库输出一致；
+- 迁移完成前 HHub 保留完整实现，不做运行时依赖倒置。
+
+## 迁移准入（每个模块）
+
+1. 不依赖 HHub 全局、`?v=`、`file_preview.js`；
+2. 纯逻辑与 DOM 分离，纯逻辑有 Node 测试；
+3. 有夹具（≤ 仓库体积预算）；
+4. 有 `mount`/`destroy` 生命周期测试；
+5. 安全边界写进模块文档（网络/脚本/大小/消毒）。
+
+## 非目标
+
+- 后端转换（Office/HEIC/7z）与文件存储；
+- 账号、权限、会话、聊天 UI；
+- 上传/下载管理；
+- 把 HHub 的全部业务代码搬进本仓库。

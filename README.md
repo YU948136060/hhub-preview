@@ -1,0 +1,130 @@
+# hhub-preview
+
+> 原生 ESM、零运行时依赖、**无构建步骤**的浏览器文件预览库。
+> 分类 + 格式模块 registry：核心只管分发，具体格式模块可内置、可被宿主覆盖。
+
+[![test](https://github.com/YU948136060/hhub-preview/actions/workflows/test.yml/badge.svg)](https://github.com/YU948136060/hhub-preview/actions/workflows/test.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+
+`hhub-preview` 从 [HHub](https://github.com/YU948136060/HHub) 的在线预览子系统抽出。
+目标不是再写一个“全能查看器”，而是把 **文件分类 → 模块分发 → 安全边界** 做成可独立
+复用、可逐格式迁移的薄核心。
+
+## 现在能做什么（v0.1）
+
+- **分类**：170 个代码扩展名、49 个特殊文件名（`.env`、`Makefile`、`CMakeLists.txt`…）；
+  图片/音视频/压缩包/PDF/Markdown/JSON/XML/HTML 的 kind 识别；
+- **内置模块**：`text`、`code`、`image`、`json`（可折叠树）、`xml`（DOM 树）、`hex`；
+- **注册表**：`register(kind, module)` 可替换/新增格式；未注册的文本类格式自动退化为纯文本；
+- **安全默认**：只读 `Blob`，不 fetch、不 eval、不把文件内容当 `innerHTML`，
+  文本/树节点全部 `textContent`，对象 URL 在销毁时回收；
+- **无构建**：浏览器直接 `import`；Node 20+ 可直接跑测试。
+
+尚未内置（可注册）：Markdown 渲染、PDF、压缩包、Office、电子书、3D、音视频播放器等。
+迁移路线见 [docs/roadmap.md](docs/roadmap.md)。
+
+## 快速开始
+
+### 浏览器
+
+```html
+<link rel="stylesheet" href="./src/hhub-preview.css">
+<div id="viewer"></div>
+<script type="module">
+import { mount } from './src/index.js';
+
+const file = await fetch('/sample.json').then(r => r.blob());
+await mount(document.querySelector('#viewer'), {
+  name: 'sample.json',
+  size: file.size,
+  blob: file,
+});
+</script>
+```
+
+`mount(container, rec, opts)` 会清空容器、渲染并返回：
+
+```js
+{ kind: 'json', destroy: () => void, error?: Error }
+```
+
+### 演示
+
+```bash
+python3 -m http.server 8080
+# 打开 http://127.0.0.1:8080/demo/
+```
+
+选择或拖入文件即可；没有 npm、没有打包。
+
+### 测试
+
+```bash
+npm test        # node --test；不安装任何依赖
+```
+
+## API
+
+| 导出 | 说明 |
+|---|---|
+| `mount(container, rec, opts)` | 按 `rec.name` 分类并渲染；返回 `{kind, destroy, error?}` |
+| `destroy(container)` | 回收当前模块（对象 URL、事件监听） |
+| `previewKind(name, fileType?, size?)` | 返回 `{kind, code?}`；不读文件内容 |
+| `register(kind, module, {replace?})` | 注册/覆盖模块；模块必须有 `render(ctx)` |
+| `unregister(kind)` / `get(kind)` / `has(kind)` / `list()` | 注册表操作 |
+| `extOf` / `baseName` / `isCodeName` / `isTextKind` / `formatBytes` | 分类工具 |
+
+`rec`：`{ name, size?, blob?, fileType? }`。`opts` 原样传给模块（例如 `maxTextBytes`）。
+
+## 注册一个格式模块
+
+```js
+import { register, mount } from './src/index.js';
+
+register('markdown', {
+  async render(ctx) {
+    const text = await ctx.rec.blob.text();
+    const el = document.createElement('article');
+    el.className = 'my-markdown';
+    el.textContent = text;          // 先安全显示；需要渲染时由你自己的解析器生成 DOM
+    ctx.root.appendChild(el);
+    ctx.setFoot('Markdown · ' + ctx.rec.name);
+  },
+  destroy(ctx) { /* 可选：清理定时器/监听器 */ }
+});
+```
+
+模块契约、错误处理与安全要求见 [docs/module-contract.md](docs/module-contract.md)。
+
+## 安全边界
+
+- 默认**不联网**：不请求包外 URL，不上传文件；网络能力由宿主显式提供；
+- **不执行**文件内的脚本/HTML；JSON/XML 树不使用 `innerHTML`；
+- 文本有大小上限（默认 20MB）、十六进制显示有上限（1MB）、树节点有上限（20000）；
+- 图片用 `URL.createObjectURL`，销毁时 `revokeObjectURL`；
+- 注册模块由宿主负责其内部安全；文档里的 SVG/HTML/Markdown 模块必须自行消毒。
+
+## 目录
+
+```
+src/
+  index.js           公共入口 + 内置模块注册
+  classify.js        扩展名/fileType → kind
+  code-extensions.js 170 扩展名 / 49 特殊文件名
+  registry.js        kind → module
+  mount.js           容器挂载、清理、错误呈现
+  viewers/           text/code/image/json/xml/hex
+demo/                无构建演示
+docs/                架构、模块契约、格式矩阵、路线
+test/                node --test
+```
+
+## 与 HHub 的关系
+
+HHub 是在线预览的完整宿主（聊天文件卡片、后端转换、wasm 解析器、沙箱、权限/同意）。
+本仓库只抽出可复用的前端核心与模块；HHub 仍保留其完整实现。两边不是 fork 关系，
+迁移一个格式时以“模块契约 + 测试”为准，见 [docs/architecture.md](docs/architecture.md)。
+
+## License
+
+Apache License 2.0，见 [LICENSE](LICENSE) 与 [NOTICE](NOTICE)。

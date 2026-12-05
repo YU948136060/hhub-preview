@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { register, unregister, get, has, list } from '../src/registry.js';
+import '../src/index.js';
+
+test('内置模块已注册', () => {
+    assert.deepEqual(list(), ['code', 'hex', 'image', 'json', 'text', 'xml']);
+    assert.equal(typeof get('text').render, 'function');
+    assert.equal(has('markdown'), false);
+});
+
+test('注册/覆盖/注销', () => {
+    const custom = { render() {} };
+    register('custom-test', custom);
+    assert.equal(get('custom-test'), custom);
+    assert.throws(() => register('custom-test', { render() {} }), /已注册/);
+    register('custom-test', { render() {} }, { replace: true });
+    assert.equal(unregister('custom-test'), true);
+    assert.equal(has('custom-test'), false);
+});
+
+test('非法模块直接拒绝', () => {
+    assert.throws(() => register('', { render() {} }), /kind/);
+    assert.throws(() => register('x', {}), /render/);
+});

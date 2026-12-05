@@ -1,0 +1,65 @@
+/* hhub-preview 可选样式：不引入框架，宿主可按自己的主题覆盖变量。 */
+:root {
+    --hpv-bg: #16181d;
+    --hpv-fg: #e6e6e6;
+    --hpv-muted: #9aa0a6;
+    --hpv-border: #30343c;
+    --hpv-accent: #ffd166;
+}
+
+.hpv-root {
+    min-height: 120px;
+    padding: 12px;
+    border: 1px solid var(--hpv-border);
+    border-radius: 10px;
+    background: var(--hpv-bg);
+    color: var(--hpv-fg);
+    font: 14px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+    overflow: auto;
+}
+
+.hpv-foot {
+    margin-top: 8px;
+    color: var(--hpv-muted);
+    font-size: 12px;
+}
+
+.hpv-text {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.hpv-image {
+    display: block;
+    max-width: 100%;
+    max-height: 80vh;
+    margin: 0 auto;
+    object-fit: contain;
+}
+
+.hpv-error {
+    padding: 10px;
+    border: 1px solid #7a3b3b;
+    border-radius: 8px;
+    color: #ff9b9b;
+    background: rgba(255, 80, 80, .08);
+    overflow-wrap: anywhere;
+}
+
+.hpv-json-row, .hpv-xml-children { margin-left: 14px; }
+.hpv-json-key { color: #9dd7ff; margin-right: 6px; }
+.hpv-json-string { color: #a8d8a8; }
+.hpv-json-number { color: #ffd166; }
+.hpv-json-bool { color: #c792ea; }
+.hpv-json-null { color: var(--hpv-muted); }
+.hpv-json-box, .hpv-xml-node { margin: 2px 0; }
+.hpv-json-summary, .hpv-xml-head {
+    cursor: pointer;
+    color: var(--hpv-accent);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+}
+.hpv-xml-text { margin-left: 14px; color: #cfd8dc; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+.hpv-hex { font-size: 12px; }

@@ -1,0 +1,44 @@
+{
+  "name": "hhub-preview",
+  "version": "0.1.0",
+  "description": "Framework-free, registry-based file preview library in native ESM (text, code, image, JSON, XML, hex).",
+  "type": "module",
+  "license": "Apache-2.0",
+  "author": "hhub-preview contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YU948136060/hhub-preview.git"
+  },
+  "homepage": "https://github.com/YU948136060/hhub-preview#readme",
+  "bugs": {
+    "url": "https://github.com/YU948136060/hhub-preview/issues"
+  },
+  "exports": {
+    ".": "./src/index.js",
+    "./classify": "./src/classify.js",
+    "./registry": "./src/registry.js",
+    "./viewers/*": "./src/viewers/*.js",
+    "./hhub-preview.css": "./src/hhub-preview.css"
+  },
+  "files": [
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "demo": "python3 -m http.server 8080"
+  },
+  "keywords": [
+    "preview",
+    "file-viewer",
+    "esm",
+    "no-build",
+    "json",
+    "xml",
+    "hex"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

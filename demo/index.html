@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>hhub-preview demo</title>
+<link rel="stylesheet" href="../src/hhub-preview.css">
+<style>
+    body { max-width: 860px; margin: 40px auto; padding: 0 16px; background: #0f1115; color: #e6e6e6; font-family: system-ui, sans-serif; }
+    h1 { font-size: 22px; margin: 0 0 6px; }
+    p { color: #9aa0a6; }
+    #drop { padding: 28px; border: 1px dashed #3a3f4a; border-radius: 12px; text-align: center; color: #9aa0a6; }
+    #drop.hot { border-color: #ffd166; color: #ffd166; }
+    #viewer { margin-top: 16px; }
+    #name { margin: 10px 0 0; font-size: 12px; color: #9aa0a6; }
+</style>
+</head>
+<body>
+<h1>hhub-preview</h1>
+<p>原生 ESM、零依赖、注册表驱动的文件预览。选择或拖入一个文件试试：文本 / 代码 / 图片 / JSON / XML / 未知二进制。</p>
+<div id="drop">点击选择文件，或拖到这里</div>
+<input id="file" type="file" hidden>
+<div id="name"></div>
+<div id="viewer"></div>
+<script type="module" src="./demo.js"></script>
+</body>
+</html>
