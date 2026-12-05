@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.4 — 2026-12-05
+
+- 新增 `musicxml`：MusicXML score-partwise 解析（part-list、measure、note、pitch/alter、
+  rest/chord、lyric、duration/type）与结构卡片；不做五线谱排版。
+- 复用迁入的极简 XML 解析（命名空间 localName / CDATA / 实体，不展开 DTD）。
+- 分类新增 `musicxml` kind；测试 **29/0**（新增 4 条）。
+- 夹具：`test/fixtures/musicxml/sample.musicxml`。
+
 ## 0.3.3 — 2026-12-05
 
 - 新增 `notebook`：Jupyter nbformat 4.x（兼容 3 worksheets）单元格/输出解析；

@@ -14,6 +14,7 @@ import { subtitle } from './viewers/subtitle.js';
 import { geojson } from './viewers/geojson.js';
 import { calendar } from './viewers/calendar.js';
 import { notebook } from './viewers/notebook.js';
+import { musicxml } from './viewers/musicxml.js';
 
 function builtin(kind, mod) {
     if (!get(kind)) register(kind, mod);
@@ -33,8 +34,9 @@ builtin('subtitle', subtitle);
 builtin('geojson', geojson);
 builtin('calendar', calendar);
 builtin('notebook', notebook);
+builtin('musicxml', musicxml);
 
 export { register, unregister, get, has, list, registry } from './registry.js';
 export { previewKind, extOf, baseName, isCodeName, isTextKind, formatBytes } from './classify.js';
 export { mount, destroy } from './mount.js';
-export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar, notebook };
+export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar, notebook, musicxml };

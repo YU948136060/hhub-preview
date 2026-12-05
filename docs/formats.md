@@ -18,6 +18,7 @@
 | `geojson` | `viewers/geojson.js` | Canvas 地图；拖拽/滚轮/JSON 切换 | 30MB / 3000 要素 |
 | `calendar` | `viewers/calendar.js` | iCalendar 日程 / vCard 联系人卡片 | 20MB / 2000 项 |
 | `notebook` | `viewers/notebook.js` | Jupyter 单元格/输出；Markdown/高亮可注入；不执行代码 | 30MB / 1000 单元格 |
+| `musicxml` | `viewers/musicxml.js` | 声部/小节/音符/歌词结构（不是五线谱排版） | 20MB |
 
 ## 有 kind、但模块未内置/可选
 
@@ -28,6 +29,7 @@
 | `geojson` | `.geojson` | 已注册；纯解析器/包围盒/统计在 `src/formats/geojson.js` |
 | `calendar` | `.ics/.vcf` | 已注册；纯解析器在 `src/formats/calendar_*.js` |
 | `notebook` | `.ipynb` | 已注册；纯解析器在 `src/formats/notebook.js`；HTML 输出默认不渲染 |
+| `musicxml` | `.musicxml/.mxl` | 已注册；纯解析器在 `src/formats/musicxml.js`；.mxl 解包未做 |
 | `archive` | `.zip/.7z/.rar/.tar…` | 未注册；需宿主 adapter |
 | `html` | `.mhtml/.mht` | 只按 HTML 文本进 sandbox；**不支持 MHTML 解包** |
 | `model` 等 | `.glb/.gltf/.obj…` | 未分类；后续 registry 扩展 |

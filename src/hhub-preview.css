@@ -130,3 +130,19 @@
 .hpv-nb-out.is-err { color: #ff9b9b; background: rgba(255, 80, 80, .08); }
 .hpv-nb-img { display: block; max-width: 100%; margin-top: 6px; background: #fff; }
 .hpv-nb-md { margin-top: 4px; }
+
+.hpv-mxml { display: flex; flex-direction: column; gap: 10px; }
+.hpv-mxml-title { margin: 0; font-size: 18px; }
+.hpv-mxml-meta { color: var(--hpv-muted); font-size: 12px; }
+.hpv-mxml-part { padding: 10px; border: 1px solid var(--hpv-border); border-radius: 8px; }
+.hpv-mxml-part-name { margin-bottom: 8px; color: #9dd7ff; font-weight: 700; }
+.hpv-mxml-measures { display: flex; flex-wrap: wrap; gap: 8px; }
+.hpv-mxml-measure { flex: 1 1 240px; min-width: 220px; padding: 8px; border-left: 2px solid var(--hpv-accent); background: rgba(127, 127, 127, .04); }
+.hpv-mxml-bar { display: block; margin-bottom: 6px; color: var(--hpv-muted); font-size: 11px; }
+.hpv-mxml-notes { display: flex; flex-wrap: wrap; gap: 5px; }
+.hpv-mxml-note { display: inline-flex; align-items: center; gap: 4px; padding: 3px 6px; border: 1px solid var(--hpv-border); border-radius: 6px; background: #0b0d10; }
+.hpv-mxml-pitch { color: var(--hpv-accent); font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.hpv-mxml-type { color: var(--hpv-muted); font-size: 10px; }
+.hpv-mxml-lyric { color: #9dd7ff; font-size: 11px; }
+.hpv-mxml-note.is-rest { opacity: .55; }
+.hpv-mxml-note.is-chord { border-style: dashed; }
