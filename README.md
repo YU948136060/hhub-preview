@@ -120,6 +120,25 @@ register('markdown', {
 
 模块契约、错误处理与安全要求见 [docs/module-contract.md](docs/module-contract.md)。
 
+## 宿主 adapter
+
+HHub 风格的 IndexedDB/后端记录可以先映射再挂载：
+
+```js
+import { createHHubAdapter } from 'hhub-preview';
+
+const hhub = createHHubAdapter({
+  loadBlob: (rec) => HHubFiles.getBlob(rec.key),
+  listArchive: (rec) => hostListArchive(rec),
+  extractArchive: (rec, path) => hostExtractArchive(rec, path),
+  renderMarkdown: (text) => makeMarkdownNode(text),
+});
+
+await hhub.mount(document.querySelector('#viewer'), rec);
+```
+
+详见 [docs/adapters/hhub.md](docs/adapters/hhub.md)。
+
 ## 安全边界
 
 - 默认**不联网**：不请求包外 URL，不上传文件；网络能力由宿主显式提供；
@@ -138,6 +157,7 @@ src/
   registry.js        kind → module
   mount.js           容器挂载、清理、错误呈现
   formats/           subtitle / geojson / calendar / notebook / musicxml / fb2 / ofd / zip / font / comic / icns / db_data / sheet_data / pdf_util / mobi_parse（纯解析，无 DOM）
+  adapters/          HHub 风格宿主适配器
   viewers/           text/code/image/json/xml/hex/audio/video/html/markdown/subtitle/geojson/calendar/notebook/musicxml/fb2/ofd/archive/font/comic/raster/db/sheet/pdf/model3d/mobi
 demo/                无构建演示
 docs/                架构、模块契约、格式矩阵、路线

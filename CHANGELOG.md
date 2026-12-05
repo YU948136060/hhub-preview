@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.8 — 2026-12-05
+
+- 新增宿主 adapter 原型：`src/adapters/hhub.js`
+  - `toPreviewRec` / `createArchiveAdapter` / `createHHubAdapter` / `mountHHub`
+  - 宿主注入 `loadBlob`、`listArchive`/`extractArchive`、`renderMarkdown`、`highlight`
+  - 不绑定 HHub 后端/授权；文档 `docs/adapters/hhub.md`
+- 测试 **62/0**（新增 3 条映射/转发）；浏览器 smoke 验证文本与归档 adapter。
+- 这是原型：尚未接入 HHub 运行时，也没有 parity 测试。
+
 ## 0.4.7 — 2026-12-05
 
 - 新增 `mobi`：MOBI/AZW3 基础文本预览

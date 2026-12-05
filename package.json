@@ -1,6 +1,6 @@
 {
   "name": "hhub-preview",
-  "version": "0.4.7",
+  "version": "0.4.8",
   "description": "Framework-free, registry-based file preview library in native ESM (text, code, image, JSON, XML, hex).",
   "type": "module",
   "license": "Apache-2.0",

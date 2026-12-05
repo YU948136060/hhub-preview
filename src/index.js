@@ -61,4 +61,5 @@ builtin('mobi', mobi);
 export { register, unregister, get, has, list, registry } from './registry.js';
 export { previewKind, extOf, baseName, isCodeName, isTextKind, formatBytes } from './classify.js';
 export { mount, destroy } from './mount.js';
+export { createHHubAdapter, mountHHub, toPreviewRec, createArchiveAdapter } from './adapters/hhub.js';
 export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar, notebook, musicxml, fb2, ofd, archive, font, comic, raster, db, sheet, pdf, model3d, mobi };
