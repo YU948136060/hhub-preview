@@ -48,3 +48,15 @@ test('KF8/AZW3：章节/元数据/固定布局标记', async () => {
     assert.equal(fixed.sections.length, 3);
     assert.ok(fixed.fixed.height > 0);
 });
+
+test('固定布局双页配对', async () => {
+    const { buildPairs, pairOf, pairText } = await import('../src/formats/mobi_spread.js');
+    const book = { fixed: { width: 600, height: 800 }, sections: [{}, {}, {}, {}], pageDirection: 'ltr' };
+    assert.deepEqual(buildPairs(book, true), [[0], [1, 2], [3]]);
+    const rtl = { ...book, pageDirection: 'rtl' };
+    assert.deepEqual(buildPairs(rtl, true), [[0], [2, 1], [3]]);
+    const explicit = { ...book, pageSpreads: ['left', 'right', 'center', 'center'] };
+    assert.deepEqual(buildPairs(explicit, true), [[0, 1], [2], [3]]);
+    assert.equal(pairOf(buildPairs(book, false), 2), 2);
+    assert.equal(pairText([1, 2], 4), '2–3 / 4');
+});

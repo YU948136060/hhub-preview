@@ -29,7 +29,7 @@
 | `sheet` | `viewers/sheet.js` | xlsx/xlsm/xlsb/xls/ods/fods/csv/tsv；多 sheet/合并/样式 | 30MB / 500 行 × 100 列 |
 | `pdf` | `viewers/pdf.js` | PDF.js Canvas + 文本层；翻页/缩放/适合宽度 | 50MB |
 | `model` | `viewers/model3d.js` | GLB/GLTF/STL/OBJ；Orbit 旋转/缩放/平移 | 100MB |
-| `mobi` | `viewers/mobi.js` | MOBI 6 / KF8：章节 HTML 在无脚本 sandbox 中渲染 | 100MB |
+| `mobi` | `viewers/mobi.js` | MOBI 6 / KF8：章节 HTML、固定布局缩放/双页 | 100MB |
 
 ## 有 kind、但模块未内置/可选
 

@@ -1,7 +1,8 @@
 import { el } from '../dom.js';
 import { formatBytes } from '../classify.js';
 import { buildMobiBook } from '../formats/mobi_book.js';
-import { buildSectionDoc } from '../formats/mobi_html.js';
+import { buildSectionDoc, buildSpreadDoc } from '../formats/mobi_html.js';
+import { buildPairs, pairOf, pairText } from '../formats/mobi_spread.js';
 
 const MAX_BYTES = 100 * 1024 * 1024;
 const CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:";
@@ -18,7 +19,6 @@ export const mobi = {
         const bytes = new Uint8Array(await ctx.rec.blob.arrayBuffer());
         const book = buildMobiBook(bytes);
         if (!book.sections.length) throw new Error('MOBI 里没有可显示章节');
-        if (!book.fixed && !book.sections.some(s => s.bytes)) throw new Error('MOBI 里没有文本');
 
         const wrap = el('div', 'hpv-mobi');
         const head = el('div', 'hpv-mobi-head');
@@ -26,12 +26,13 @@ export const mobi = {
         if (book.author) head.appendChild(el('div', 'hpv-mobi-creator', book.author));
         const meta = [String(book.format || 'MOBI').toUpperCase(), book.sections.length + ' 节',
             formatBytes(ctx.rec.blob.size)];
+        if (book.fixed) meta.push('固定布局 ' + book.fixed.width + '×' + book.fixed.height);
         head.appendChild(el('div', 'hpv-mobi-meta', meta.join(' · ')));
         wrap.appendChild(head);
 
         const nav = el('div', 'hpv-mobi-nav');
-        const prev = el('button', 'hpv-btn', '上一节');
-        const next = el('button', 'hpv-btn', '下一节');
+        const prev = el('button', 'hpv-btn', '上一页');
+        const next = el('button', 'hpv-btn', '下一页');
         const select = document.createElement('select');
         select.className = 'hpv-mobi-select';
         book.sections.forEach(function (s, i) {
@@ -41,44 +42,102 @@ export const mobi = {
             select.appendChild(o);
         });
         const pos = el('span', 'hpv-mobi-pos', '1 / ' + book.sections.length);
+        const spread = el('button', 'hpv-btn', '双页');
+        spread.type = 'button';
+        spread.hidden = !book.fixed;
         prev.type = 'button'; next.type = 'button';
-        nav.append(prev, select, next, pos);
+        nav.append(prev, select, next, pos, spread);
         wrap.appendChild(nav);
 
         const stage = el('div', 'hpv-mobi-stage');
+        const frameWrap = el('div', 'hpv-mobi-framewrap');
         const frame = document.createElement('iframe');
         frame.className = 'hpv-mobi-frame';
         frame.setAttribute('sandbox', '');
         frame.setAttribute('referrerpolicy', 'no-referrer');
         frame.title = book.title || 'MOBI';
-        stage.appendChild(frame);
+        frameWrap.appendChild(frame);
+        stage.appendChild(frameWrap);
         wrap.appendChild(stage);
         wrap.appendChild(el('div', 'hpv-mobi-note',
-            'KF8/MOBI 6 · 章节 HTML 在无脚本 sandbox 中渲染；图片/字体仅 data: · 不联网'));
+            'MOBI 6 / KF8 · 章节 HTML 在无脚本 sandbox 中渲染；图片/字体仅 data: · 固定布局自动缩放'));
         ctx.root.appendChild(wrap);
 
+        let spreadOn = !!book.spreadDefault;
+        let pairs = buildPairs(book, spreadOn);
+        if (!pairs.some(p => p.length > 1)) { spreadOn = false; pairs = buildPairs(book, false); }
         let cur = 0;
-        function show(i) {
-            cur = Math.max(0, Math.min(book.sections.length - 1, i));
-            select.value = String(cur);
-            pos.textContent = (cur + 1) + ' / ' + book.sections.length;
+        let baseW = 0, baseH = 0;
+
+        function applyScale() {
+            if (!book.fixed || !baseW || !baseH) { frame.style.transform = ''; return; }
+            const aw = Math.max(120, stage.clientWidth - 20);
+            const ah = Math.max(120, stage.clientHeight - 20);
+            const scale = Math.min(aw / baseW, ah / baseH);
+            frame.style.transform = 'scale(' + scale + ')';
+            frameWrap.style.width = Math.round(baseW * scale) + 'px';
+            frameWrap.style.height = Math.round(baseH * scale) + 'px';
+        }
+
+        function show(pairIndex) {
+            cur = Math.max(0, Math.min(pairs.length - 1, pairIndex));
+            const pair = pairs[cur];
+            const left = pair[0];
+            const right = pair.length > 1 ? pair[1] : -1;
+            select.value = String(left);
+            pos.textContent = pairText(pair, book.sections.length);
             prev.disabled = cur === 0;
-            next.disabled = cur === book.sections.length - 1;
+            next.disabled = cur === pairs.length - 1;
             try {
-                const doc = buildSectionDoc(book, book.sections[cur], {});
-                frame.srcdoc = withCsp(doc);
-                ctx.setFoot('MOBI · ' + (book.title || '') + ' · 第 ' + (cur + 1) + ' / '
-                    + book.sections.length + ' 节 · ' + formatBytes(ctx.rec.blob.size));
+                let html;
+                if (book.fixed) {
+                    baseW = book.fixed.width * (pair.length > 1 ? 2 : 1) + (pair.length > 1 ? 8 : 0);
+                    baseH = book.fixed.height;
+                    frame.classList.add('is-fixed');
+                    frame.style.width = baseW + 'px';
+                    frame.style.height = baseH + 'px';
+                    frame.style.transformOrigin = 'top left';
+                    html = pair.length > 1
+                        ? buildSpreadDoc(book, book.sections[left], book.sections[right])
+                        : buildSectionDoc(book, book.sections[left], {});
+                } else {
+                    baseW = 0; baseH = 0;
+                    frame.classList.remove('is-fixed');
+                    frame.style.width = '100%';
+                    frame.style.height = '100%';
+                    frame.style.transform = '';
+                    frameWrap.style.width = '100%';
+                    frameWrap.style.height = '100%';
+                    html = buildSectionDoc(book, book.sections[left], {});
+                }
+                frame.srcdoc = withCsp(html);
+                requestAnimationFrame(applyScale);
+                ctx.setFoot('MOBI · ' + (book.title || '') + ' · ' + pairText(pair, book.sections.length)
+                    + ' · ' + formatBytes(ctx.rec.blob.size));
             } catch (e) {
                 frame.srcdoc = '';
                 ctx.setFoot('MOBI · 章节渲染失败：' + (e && e.message || e));
             }
         }
+
         prev.addEventListener('click', function () { show(cur - 1); });
         next.addEventListener('click', function () { show(cur + 1); });
-        select.addEventListener('change', function () { show(Number(select.value) || 0); });
+        select.addEventListener('change', function () { show(pairOf(pairs, Number(select.value) || 0)); });
+        spread.addEventListener('click', function () {
+            const section = pairs[cur][0];
+            spreadOn = !spreadOn;
+            pairs = buildPairs(book, spreadOn);
+            spread.textContent = spreadOn ? '单页' : '双页';
+            show(pairOf(pairs, section));
+        });
+        if (book.fixed && spreadOn) spread.textContent = '单页';
+        const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(function () { applyScale(); }) : null;
+        if (ro) ro.observe(stage);
         show(0);
-        return function () { frame.removeAttribute('srcdoc'); };
+        return function () {
+            if (ro) ro.disconnect();
+            frame.removeAttribute('srcdoc');
+        };
     },
 };
 

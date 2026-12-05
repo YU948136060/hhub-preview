@@ -302,3 +302,7 @@
 .hpv-mobi-pos { color: var(--hpv-muted); font-size: 12px; white-space: nowrap; }
 .hpv-mobi-stage { height: 70vh; min-height: 320px; border: 1px solid var(--hpv-border); border-radius: 8px; overflow: hidden; background: #fff; }
 .hpv-mobi-frame { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+
+.hpv-mobi-stage { display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.hpv-mobi-framewrap { position: relative; flex: 0 0 auto; overflow: hidden; width: 100%; height: 100%; }
+.hpv-mobi-frame.is-fixed { position: absolute; top: 0; left: 0; }
