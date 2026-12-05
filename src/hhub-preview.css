@@ -177,3 +177,16 @@
 .hpv-fb2-empty { height: 8px; }
 .hpv-fb2-link { color: #9dd7ff; }
 .hpv-fb2-notes-title { margin-top: 24px; font-size: 18px; }
+
+.hpv-ofd { display: flex; flex-direction: column; gap: 10px; }
+.hpv-ofd-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.hpv-ofd-title { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.hpv-ofd-meta { margin-left: auto; font-size: 11px; color: var(--hpv-muted); }
+.hpv-ofd-stage { display: flex; justify-content: center; padding: 14px; border-radius: 10px; background: #252a33; overflow: auto; }
+.hpv-ofd-page { position: relative; width: min(100%, 840px); background: #fff; box-shadow: 0 8px 30px rgba(0, 0, 0, .5); overflow: hidden; }
+.hpv-ofd-layer { position: absolute; inset: 0; }
+.hpv-ofd-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hpv-ofd-text { position: absolute; white-space: pre; line-height: 1.2; font-family: "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; }
+.hpv-ofd-img { position: absolute; object-fit: fill; }
+.hpv-ofd-nav { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.hpv-ofd-pos { color: var(--hpv-muted); font-size: 12px; }

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.6 — 2026-12-05
+
+- 新增 `ofd`：OFD 版式预览
+  - 原生只读 ZIP（store/deflate-raw，无 JSZip 依赖）
+  - OFD.xml / Document.xml / Pages Content.xml / Res 资源
+  - TextObject、PathObject（AbbreviatedData→SVG path）、ImageObject
+  - 多页翻页、模板 Background/Foreground 叠加
+  - 近似版式：不还原嵌入字体/签章/CTM
+- 新增 `src/formats/zip.js`：零依赖只读 ZIP 解包。
+- 分类新增 `ofd` kind；测试 **38/0**（新增 4 条）。
+- 夹具：`test/fixtures/ofd/`。
+
 ## 0.3.5 — 2026-12-05
 
 - 新增 `fb2`：FictionBook 2 解析/阅读器
