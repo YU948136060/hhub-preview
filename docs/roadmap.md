@@ -36,7 +36,7 @@
 |---|---|---|
 | `pdf` | PDF.js | ✅ 2026-12-05：vendor PDF.js 4.10.38（Apache-2.0）懒加载 |
 | `sheet` | SheetJS CE | ✅ 2026-12-05：vendor SheetJS（Apache-2.0）懒加载 |
-| `model3d` | Three.js | 宿主提供 loader URL |
+| `model3d` | Three.js | ✅ 2026-12-05：GLB/GLTF/STL/OBJ；PLY/FBX 仍待 |
 | `ebook` | JSZip + 自研解析 | 纯 JS 模块 |
 | `mobi` | 自研 | 纯 JS 模块 |
 | `raster` | UTIF / 自研 | ✅ 2026-12-05：ICNS 纯解析 + TIFF 懒加载 vendor UTIF（MIT） |

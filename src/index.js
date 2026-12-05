@@ -24,6 +24,7 @@ import { raster } from './viewers/raster.js';
 import { db } from './viewers/db.js';
 import { sheet } from './viewers/sheet.js';
 import { pdf } from './viewers/pdf.js';
+import { model3d } from './viewers/model3d.js';
 
 function builtin(kind, mod) {
     if (!get(kind)) register(kind, mod);
@@ -53,8 +54,9 @@ builtin('raster', raster);
 builtin('db', db);
 builtin('sheet', sheet);
 builtin('pdf', pdf);
+builtin('model', model3d);
 
 export { register, unregister, get, has, list, registry } from './registry.js';
 export { previewKind, extOf, baseName, isCodeName, isTextKind, formatBytes } from './classify.js';
 export { mount, destroy } from './mount.js';
-export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar, notebook, musicxml, fb2, ofd, archive, font, comic, raster, db, sheet, pdf };
+export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar, notebook, musicxml, fb2, ofd, archive, font, comic, raster, db, sheet, pdf, model3d };

@@ -1,0 +1,66 @@
+three.js r160（v0.160.0）—— 第 27 条 3D 模型查看器
+=====================================================
+
+需求原文：「前端 Three.js（**no npm 包，使用独立文件**）」。
+⇒ 这里放的是**独立文件**（不是 node_modules、不是打包产物），由
+`static/js/social/model_viewer.js` 在用户点「查看」时用动态 `import()` 按需加载。
+首屏/聊天列表**不会**请求这些文件（D27.5：不预加载）。
+
+版本与来源（2023-12，r160）：
+  build/three.module.js                              https://unpkg.com/three@0.160.0/build/three.module.js
+  examples/jsm/loaders/GLTFLoader.js                 https://unpkg.com/three@0.160.0/examples/jsm/loaders/GLTFLoader.js
+  examples/jsm/controls/OrbitControls.js             https://unpkg.com/three@0.160.0/examples/jsm/controls/OrbitControls.js
+  examples/jsm/utils/BufferGeometryUtils.js          https://unpkg.com/three@0.160.0/examples/jsm/utils/BufferGeometryUtils.js
+
+**唯一的改动**：把裸模块说明符 `from 'three'` 改写为 `from './three.module.js'`，
+把 `from '../utils/BufferGeometryUtils.js'` 改写为 `from './BufferGeometryUtils.js'`。
+原因：没有构建步骤、也不想引入 import map（模板里的 `<script type="importmap">`
+会和 CSP/nonce 打架）。除 import 行外**一个字节都没有改**。
+
+许可证：MIT（见 three.module.js 文件头与 https://github.com/mrdoob/three.js/blob/r160/LICENSE）。
+
+校验（下载后 shasum -a 256）：
+76dea8151bc9352aef3528b4262e249b2604f62543828328db978d060d61a495  three.module.js
+1f9b02acfbf219a6ebb77f09e355500449a3ba9e6a77d87e0de72c0b9315ea4e  GLTFLoader.js
+6b2f7df940a94e9aefe48466d8722c882e1430072c1dd680e978e0d70527ff00  OrbitControls.js
+3a6701d824adfe05dc28c09b6c1d64aeab9a183bc3b944d85f15f596e5c6c2b3  BufferGeometryUtils.js
+
+2026-11-29 追加（3D 文件预览）：
+  examples/jsm/loaders/STLLoader.js       https://unpkg.com/three@0.160.0/examples/jsm/loaders/STLLoader.js
+  examples/jsm/loaders/OBJLoader.js       https://unpkg.com/three@0.160.0/examples/jsm/loaders/OBJLoader.js
+  examples/jsm/loaders/3MFLoader.js       https://unpkg.com/three@0.160.0/examples/jsm/loaders/3MFLoader.js
+  examples/jsm/libs/fflate.module.js      https://unpkg.com/three@0.160.0/examples/jsm/libs/fflate.module.js
+改动：`from 'three'` → `from './three.module.js'`；3MF 的 fflate 改为 `./fflate.module.js`。
+  STLLoader       3b4bcbccae8ea29cb31202ff2d8900dbd36be7e7eb763b17b8a0c0b9f2ed181e
+  OBJLoader       d9527bbf62bcf8ce0c56651c7de598f157f4a17ed25f01e4ed6b6b7f01f59a25
+  3MFLoader       7f58df4005bc9034909b8dee371b4a2fe44ee4fff2545fc31c174811c224c3e5
+  fflate.module   5686c3d02432a47d8e31f16cabc2d725bbf4531a3abb37cc6fd00142256e3730
+
+2026-11-30 追加（KMZ 内嵌 KML 的 3D 模型）：
+  examples/jsm/loaders/ColladaLoader.js    https://unpkg.com/three@0.160.0/examples/jsm/loaders/ColladaLoader.js
+  examples/jsm/loaders/TGALoader.js        https://unpkg.com/three@0.160.0/examples/jsm/loaders/TGALoader.js
+改动：`from 'three'` → `from './three.module.js'`；ColladaLoader 的
+`from '../loaders/TGALoader.js'` → `from './TGALoader.js'`。除 import 行外未改。
+  ColladaLoader  d19753e91cd0c40900d678a2e8eea07f8983cc0392dade5297fec3b12222204d
+  TGALoader      d9253863eed7cb3d5f62ddd99f6ba93f588574fac44a01284702086c845a5e97
+
+用途：KMZ 里 `<Model><Link><href>*.dae</href>` 的本地解析；贴图路径由
+`preview/geoxml/kmz_model.js` 在解析前改写成 ZIP 内 blob URL，不请求外网。
+
+2026-12-03 追加（P1：PLY / FBX 文件卡片）：
+  examples/jsm/loaders/PLYLoader.js       https://unpkg.com/three@0.160.0/examples/jsm/loaders/PLYLoader.js
+  examples/jsm/loaders/FBXLoader.js       https://unpkg.com/three@0.160.0/examples/jsm/loaders/FBXLoader.js
+  examples/jsm/curves/NURBSCurve.js       https://unpkg.com/three@0.160.0/examples/jsm/curves/NURBSCurve.js
+  examples/jsm/curves/NURBSUtils.js       https://unpkg.com/three@0.160.0/examples/jsm/curves/NURBSUtils.js
+改动：`from 'three'` → `from './three.module.js'`；FBXLoader 的
+`../libs/fflate.module.js` → `./fflate.module.js`、`../curves/NURBSCurve.js` → `./NURBSCurve.js`；
+NURBSCurve 的 `../curves/NURBSUtils.js` → `./NURBSUtils.js`。除 import 行外未改。
+  PLYLoader      07dcadb30a47b8bc7483c2f7604efcc36ba6c07f84a6735c3e99bd7aafb16636
+  FBXLoader      2f72fcf9f8dce8b3f8f86d5589e651545c779382324777efc8f6c117664ab0c6
+  NURBSCurve     717940775a022166157e73cbe0dd0dd0c6d025968b4336521f4ce1128ccee593
+  NURBSUtils     d37ee13aface3f76292489367138bf2254cd08c1db34e9499c53746a29834ace
+
+P2 整包导入补充（2026-12-04）：
+  examples/jsm/loaders/MTLLoader.js              https://unpkg.com/three@0.160.0/examples/jsm/loaders/MTLLoader.js
+  SHA-256: 49a3c7866051e6e9a8470c0b4b038abb5b33db75fbe2114cc9e605137f29c874
+  改动：仅把 `from 'three'` 改为 `from './three.module.js'`，与其它 vendor loader 一致。

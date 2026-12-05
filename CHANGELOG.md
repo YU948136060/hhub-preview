@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.6 — 2026-12-05
+
+- 新增 `model`：3D 预览
+  - vendor Three.js r160（MIT）懒加载；OrbitControls
+  - GLB / 自包含 GLTF / STL / OBJ
+  - 自动取景/网格/环境光+平行光；网格/三角形统计
+  - 100MB 上限；外部 `.bin`/贴图仍要求整包（未接入）
+- 分类新增 `model`（glb/gltf/stl/obj）。
+- 测试 **56/0**（新增 fitDistance 1 条）；浏览器 smoke 验证 GLB 1 三角形、STL 4 三角形。
+- 夹具：`test/fixtures/model3d/`；vendor：`src/vendor/three/`。
+
 ## 0.4.5 — 2026-12-05
 
 - 新增 `pdf`：PDF.js 4.10.38（Apache-2.0）懒加载
