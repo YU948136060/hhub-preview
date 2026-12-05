@@ -23,6 +23,7 @@
 | `ofd` | `viewers/ofd.js` | OFD 版式：页面/TextObject/PathObject/ImageObject | 100MB / 100 页 |
 | `archive` | `viewers/archive.js` | 宿主 adapter 的归档列表 + 内嵌/回调打开 | 2000 条展示 |
 | `font` | `viewers/font.js` | TTF/OTF/WOFF 元数据 + FontFace 样张 | 40MB |
+| `comic` | `viewers/comic.js` | CBZ（ZIP 图片）漫画阅读；自然排序/翻页 | 500 页 |
 
 ## 有 kind、但模块未内置/可选
 
@@ -38,6 +39,7 @@
 | `ofd` | `.ofd` | 已注册；原生 ZIP 只读 + `src/formats/ofd.js`；近似版式，不还原签章/嵌入字体 |
 | `archive` | `.zip/.7z/.rar…` | 已注册；需要宿主 `opts.archive` adapter |
 | `font` | `.ttf/.otf/.woff/.woff2` | 已注册；woff2 只识别容器，不解析元数据 |
+| `comic` | `.cbz` | 已注册；只看 ZIP 内的 PNG/JPEG/GIF/WebP/AVIF；CBR/CB7 仍归 archive |
 | `archive` | `.zip/.7z/.rar/.tar…` | 未注册；需宿主 adapter |
 | `html` | `.mhtml/.mht` | 只按 HTML 文本进 sandbox；**不支持 MHTML 解包** |
 | `model` 等 | `.glb/.gltf/.obj…` | 未分类；后续 registry 扩展 |

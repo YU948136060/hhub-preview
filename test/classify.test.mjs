@@ -19,7 +19,7 @@ test('图片/音视频/压缩包分类', () => {
     assert.equal(previewKind('a.mp4').kind, 'video');
     assert.equal(previewKind('a.mp3').kind, 'audio');
     assert.equal(previewKind('a.tar.gz').kind, 'archive');
-    assert.equal(previewKind('a.cbz').kind, 'archive');
+    assert.equal(previewKind('a.cbz').kind, 'comic');
     assert.equal(previewKind('a.pdf').kind, 'pdf');
 });
 

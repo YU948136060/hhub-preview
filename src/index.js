@@ -19,6 +19,7 @@ import { fb2 } from './viewers/fb2.js';
 import { ofd } from './viewers/ofd.js';
 import { archive } from './viewers/archive.js';
 import { font } from './viewers/font.js';
+import { comic } from './viewers/comic.js';
 
 function builtin(kind, mod) {
     if (!get(kind)) register(kind, mod);
@@ -43,8 +44,9 @@ builtin('fb2', fb2);
 builtin('ofd', ofd);
 builtin('archive', archive);
 builtin('font', font);
+builtin('comic', comic);
 
 export { register, unregister, get, has, list, registry } from './registry.js';
 export { previewKind, extOf, baseName, isCodeName, isTextKind, formatBytes } from './classify.js';
 export { mount, destroy } from './mount.js';
-export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar, notebook, musicxml, fb2, ofd, archive, font };
+export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar, notebook, musicxml, fb2, ofd, archive, font, comic };

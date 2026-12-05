@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.1 — 2026-12-05
+
+- 新增 `comic`：CBZ 漫画阅读
+  - 复用原生只读 ZIP；PNG/JPEG/GIF/WebP/AVIF
+  - 自然排序（page2 < page10）、翻页/当前位置、键盘左右
+  - 当前页 blob URL 切换即回收
+- 分类 `.cbz` 从 archive 改为 comic；CBR/CB7 仍归 archive。
+- 测试 **44/0**（新增 3 条）；浏览器 smoke 验证 3 页翻页。
+- 夹具：`test/fixtures/comic/sample.cbz`。
+
 ## 0.4.0 — 2026-12-05
 
 - 新增 `font`：TTF/OTF/WOFF1 元数据（name/head/maxp/cmap）、码位/汉字覆盖统计；

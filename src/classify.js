@@ -44,6 +44,7 @@ export function previewKind(name, fileType, size) {   // eslint-disable-line no-
     if (IMAGE.has(ext) || ft === 'image') return { kind: 'image' };
     if (VIDEO.has(ext) || ft === 'video') return { kind: 'video' };
     if (AUDIO.has(ext) || ft === 'audio') return { kind: 'audio' };
+    if (ext === 'cbz') return { kind: 'comic' };
     if (ARCHIVE.has(ext) || ft === 'archive') return { kind: 'archive' };
     if (SUBTITLE.has(ext)) return { kind: 'subtitle' };
     if (ext === 'pdf') return { kind: 'pdf' };

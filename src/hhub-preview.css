@@ -218,3 +218,11 @@
 .hpv-font-s1 { font-size: 30px; line-height: 1.4; }
 .hpv-font-s2 { margin-top: 8px; font-size: 18px; color: #9dd7ff; }
 .hpv-font-s3 { margin-top: 8px; font-size: 16px; color: var(--hpv-muted); }
+
+.hpv-comic { display: flex; flex-direction: column; gap: 8px; outline: none; }
+.hpv-comic-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.hpv-comic-meta { margin-left: auto; color: var(--hpv-muted); font-size: 12px; }
+.hpv-comic-stage { display: flex; justify-content: center; min-height: 240px; padding: 10px; border-radius: 8px; background: #08090b; }
+.hpv-comic-img { display: block; max-width: 100%; max-height: 74vh; object-fit: contain; }
+.hpv-comic-nav { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.hpv-comic-pos { color: var(--hpv-muted); font-size: 12px; }
