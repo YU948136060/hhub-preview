@@ -137,7 +137,22 @@ console.log('HHub:', HHUB);
     }
 }
 
-// 9. Sheet 模型
+// 9. 字体 / ICNS
+{
+    const hf = await loadHHub('static/js/core/font_meta.js');
+    const of = await loadOurs('src/formats/font.js');
+    const ttf = new Uint8Array(readFileSync(path.join(HHUB, 'static/fonts/jetbrains-mono/JetBrainsMono-Regular.ttf')));
+    await same('font/ttf', await hf.parseFont(ttf), await of.parseFont(ttf));
+
+    const hi = await loadHHub('static/js/social/preview/raster/raster_data.js');
+    const oi = await loadOurs('src/formats/icns.js');
+    const icns = readBin('tests/fixtures/raster/sample.icns');
+    const a = hi.parseIcns(icns), b = oi.parseIcns(icns);
+    const slim = (x) => ({ images: x.images.map(i => ({ type: i.type, mime: i.mime, width: i.width, height: i.height })) });
+    await same('icns/sample', slim(a), slim(b));
+}
+
+// 10. Sheet 模型
 {
     const h = await loadHHub('static/js/social/preview/sheet/sheet_data.js');
     const o = await loadOurs('src/formats/sheet_data.js');
@@ -149,7 +164,7 @@ console.log('HHub:', HHUB);
     await same('sheet/model', h.buildSheetModel(ws), o.buildSheetModel(ws));
 }
 
-// 10. DB 纯函数 / PDF 计算
+// 11. DB 纯函数 / PDF 计算
 {
     const h = await loadHHub('static/js/social/preview/db/db_data.js');
     const o = await loadOurs('src/formats/db_data.js');

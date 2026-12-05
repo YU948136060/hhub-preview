@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 — 2026-12-05
+
+- parity 扩到 **26/26**：新增字体 TTF、ICNS 容器对比。
+- 发布门禁 `release:check` 现在覆盖 26 项实时 parity。
+- 文档同步更新 parity/release README 计数。
+
 ## 1.0.0 — 2026-12-05
 
 首个 1.0：核心 API、27 个内置模块、adapter 原型、发布门禁稳定。

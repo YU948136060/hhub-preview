@@ -38,7 +38,7 @@
 HHUB_ROOT=/path/to/HHub npm run parity
 ```
 
-`tools/parity-hhub.mjs` 直接 import 两边的纯解析器，对同一夹具做 deep-equal。当前 **24/24**：
+`tools/parity-hhub.mjs` 直接 import 两边的纯解析器，对同一夹具做 deep-equal。当前 **26/26**：
 
 - 字幕 4（SRT/VTT/ASS/LRC）
 - ICS/VCF 2
@@ -48,6 +48,7 @@ HHUB_ROOT=/path/to/HHub npm run parity
 - FB2 1
 - OFD 4（catalog/document/page/resources）
 - MOBI 3（HUFF/KF8 固定/非固定）
+- 字体 1、ICNS 1
 - Sheet 1、DB 3、PDF 1
 
 不依赖 DOM；没有 HHub 源码时脚本明确跳过（退出 0），不进 CI。
