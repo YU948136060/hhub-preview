@@ -25,6 +25,7 @@
 | `font` | `viewers/font.js` | TTF/OTF/WOFF 元数据 + FontFace 样张 | 40MB |
 | `comic` | `viewers/comic.js` | CBZ（ZIP 图片）漫画阅读；自然排序/翻页 | 500 页 |
 | `raster` | `viewers/raster.js` | ICNS 多尺寸 / TIFF 多页（可选 UTIF） | 50MB / TIFF 20 页 |
+| `db` | `viewers/db.js` | SQLite：表/视图、BLOB、只读 SQL | 10MB / 200 行 |
 
 ## 有 kind、但模块未内置/可选
 
@@ -42,6 +43,7 @@
 | `font` | `.ttf/.otf/.woff/.woff2` | 已注册；woff2 只识别容器，不解析元数据 |
 | `comic` | `.cbz` | 已注册；只看 ZIP 内的 PNG/JPEG/GIF/WebP/AVIF；CBR/CB7 仍归 archive |
 | `raster` | `.icns/.tif/.tiff` | 已注册；ICNS 纯解析，TIFF 懒加载 vendor UTIF（MIT） |
+| `db` | `.db/.sqlite/.sqlite3…` | 已注册；懒加载 vendor sql.js（MIT）；只读、不写回 |
 | `archive` | `.zip/.7z/.rar/.tar…` | 未注册；需宿主 adapter |
 | `html` | `.mhtml/.mht` | 只按 HTML 文本进 sandbox；**不支持 MHTML 解包** |
 | `model` 等 | `.glb/.gltf/.obj…` | 未分类；后续 registry 扩展 |

@@ -54,6 +54,7 @@ export function previewKind(name, fileType, size) {   // eslint-disable-line no-
     if (ext === 'ofd') return { kind: 'ofd' };
     if (ext === 'ttf' || ext === 'otf' || ext === 'woff' || ext === 'woff2') return { kind: 'font' };
     if (ext === 'tif' || ext === 'tiff' || ext === 'icns') return { kind: 'raster' };
+    if (ext === 'db' || ext === 'sqlite' || ext === 'sqlite3' || ext === 's3db' || ext === 'sl3') return { kind: 'db' };
     if (ext === 'geojson') return { kind: 'geojson' };
     if (ext === 'ics' || ext === 'vcf') return { kind: 'calendar' };
     if (ext === 'md' || ext === 'markdown') return { kind: 'markdown' };

@@ -236,3 +236,25 @@
 .hpv-raster-sizes, .hpv-raster-pages { display: flex; flex-wrap: wrap; gap: 6px; }
 .hpv-raster-size { padding: 2px 8px; border: 1px solid var(--hpv-border); border-radius: 6px; background: transparent; color: inherit; font-size: 11px; cursor: pointer; }
 .hpv-raster-size.is-active { border-color: var(--hpv-accent); color: var(--hpv-accent); }
+
+.hpv-db { display: flex; flex-direction: column; gap: 10px; }
+.hpv-db-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }
+.hpv-db-meta { margin-left: auto; color: var(--hpv-muted); font-size: 12px; }
+.hpv-db-body { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 10px; min-height: 240px; }
+.hpv-db-side { display: flex; flex-direction: column; gap: 4px; max-height: 52vh; overflow: auto; }
+.hpv-db-table { padding: 4px 8px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: #9dd7ff; text-align: left; font-size: 12px; cursor: pointer; overflow-wrap: anywhere; }
+.hpv-db-table.is-active { border-color: var(--hpv-accent); color: var(--hpv-accent); background: rgba(255, 209, 102, .06); }
+.hpv-db-main { min-width: 0; overflow: auto; }
+.hpv-db-tablebox { min-width: 0; }
+.hpv-db-tablebar { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 6px; color: var(--hpv-muted); font-size: 12px; }
+.hpv-db-grid { border-collapse: collapse; width: 100%; font-size: 12px; }
+.hpv-db-grid th, .hpv-db-grid td { padding: 4px 7px; border: 1px solid var(--hpv-border); text-align: left; vertical-align: top; max-width: 280px; overflow-wrap: anywhere; }
+.hpv-db-grid th { background: rgba(127, 127, 127, .08); }
+.hpv-db-null { color: var(--hpv-muted); font-style: italic; }
+.hpv-db-blob { padding: 0; border: 0; background: transparent; color: #c792ea; cursor: pointer; font: inherit; }
+.hpv-db-query { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.hpv-db-sql { flex: 1 1 420px; min-height: 64px; padding: 6px 8px; border: 1px solid var(--hpv-border); border-radius: 6px; background: #0b0d10; color: inherit; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+.hpv-db-error { flex-basis: 100%; color: #ff9b9b; font-size: 12px; }
+.hpv-db-blobhead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+.hpv-db-blobimg { display: block; max-width: 100%; max-height: 50vh; background: #fff; }
+.hpv-db-hex { max-height: 320px; overflow: auto; font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; }

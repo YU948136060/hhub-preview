@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.3 — 2026-12-05
+
+- 新增 `db`：SQLite 只读预览
+  - vendor `sql.js`（MIT）懒加载，整库进内存，`PRAGMA query_only`
+  - 表/视图列表、行浏览、BLOB 图片/十六进制、只读 SQL 查询
+  - 不写回原文件；10MB / 200 行上限
+- 分类新增 `db`（`.db/.sqlite/.sqlite3/.s3db/.sl3`）。
+- 修复表元素与侧栏按钮同名 class 的样式冲突。
+- 测试 **49/0**（新增 4 条纯逻辑）；浏览器 smoke 验证表/行/BLOB/查询。
+- 夹具：`test/fixtures/db/demo.sqlite`；vendor：`src/vendor/sqljs/`。
+
 ## 0.4.2 — 2026-12-05
 
 - 新增 `raster`：ICNS / TIFF

@@ -41,7 +41,7 @@
 | `mobi` | 自研 | 纯 JS 模块 |
 | `raster` | UTIF / 自研 | ✅ 2026-12-05：ICNS 纯解析 + TIFF 懒加载 vendor UTIF（MIT） |
 | `font` | 自研 | ✅ 2026-12-05：TTF/OTF/WOFF 元数据 + FontFace 样张；woff2 只识别容器 |
-| `db` | sql.js wasm | 宿主提供 wasm |
+| `db` | sql.js wasm | ✅ 2026-12-05：vendor sql.js（MIT）懒加载，只读表/BLOB/SQL |
 
 ## v0.5 HHub 适配层
 
