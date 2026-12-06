@@ -82,4 +82,4 @@
 4. ✅ MOBI 基线已过（节数/标题/iframe/进度恢复/区域放大）；
 5. ✅ MHTML：MIME + Content-Location 资源内联；
 6. ✅ WebArchive：binary/XML plist + CSS/图片/字体内联 + 子框架；
-6. 每个新 parity 用例必须能在行为改动时**真的变红**（不允许 skip 当通过）。
+7. 每个新 parity 用例必须能在行为改动时**真的变红**（不允许 skip 当通过）。
