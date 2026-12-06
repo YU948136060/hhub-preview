@@ -78,3 +78,45 @@ export async function readModelPackage(blob, mainPath) {
         candidates,
     };
 }
+
+
+/**
+ * 宿主 adapter 版整包（7z/RAR 等前端解不了的容器）。
+ * @param {{name:string,size?:number,blob?:Blob}} rec
+ * @param {{list:Function,extract:Function}} archive 宿主提供；extract 返回 Blob
+ * @param {string} [mainPath]
+ */
+export async function readArchivePackage(rec, archive, mainPath) {
+    if (!archive || typeof archive.list !== 'function' || typeof archive.extract !== 'function') {
+        throw new Error('该整包需要宿主 archive adapter：{ list(rec), extract(rec,path) }');
+    }
+    const all = await archive.list(rec);
+    const entries = (Array.isArray(all) ? all : []).filter(e => e && !e.dir && e.path);
+    if (entries.length > 5000) throw new Error('整包条目过多（> 5000）');
+    const candidates = modelCandidates(entries.map(e => e.path));
+    if (!candidates.length) throw new Error('整包里没有可识别的 3D 主模型（gltf/glb/dae/obj/fbx/3ds/ply/stl/3mf）');
+    const main = mainPath || candidates[0].path;
+    if (!entries.some(e => e.path === main)) throw new Error('整包里找不到主模型：' + main);
+    const base = dirOf(main);
+    const resources = [];
+    let total = 0;
+    for (const e of entries) {
+        if (e.path === main) continue;
+        const blob = await archive.extract(rec, e.path);
+        if (!(blob instanceof Blob)) throw new Error('宿主 extract 必须返回 Blob：' + e.path);
+        total += blob.size;
+        if (total > MAX_PACKAGE_BYTES) throw new Error('整包解压后超过 200MB');
+        let rel = base && e.path.indexOf(base + '/') === 0 ? e.path.slice(base.length + 1) : e.path;
+        if (rel.charAt(0) === '/') rel = rel.slice(1);
+        resources.push({ path: rel, rootPath: e.path, blob });
+    }
+    const mainBlob = await archive.extract(rec, main);
+    if (!(mainBlob instanceof Blob)) throw new Error('宿主 extract 必须返回 Blob：' + main);
+    return {
+        mainName: main,
+        mainBlob,
+        resources,
+        packageSize: Number(rec.size) || total + mainBlob.size,
+        candidates,
+    };
+}

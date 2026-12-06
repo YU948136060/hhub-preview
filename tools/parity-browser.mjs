@@ -15,6 +15,7 @@ import { readFileSync, existsSync, mkdirSync, rmSync, writeFileSync, copyFileSyn
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 
 const REPO = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
 const HHUB = process.env.HHUB_ROOT || path.resolve(REPO, '..');
@@ -46,11 +47,71 @@ const MIME = {
     '.bin': 'application/octet-stream', '.zip': 'application/zip',
 };
 
-function staticServer(root, port) {
+function pkgList(file) {
+    const out = execFileSync('7z', ['l', '-slt', file], { encoding: 'utf8', maxBuffer: 10 * 1024 * 1024 });
+    const entries = [];
+    let cur = {};
+    for (const line of out.split('\n')) {
+        if (!line.trim()) {
+            if (cur.Path && (cur.Size !== undefined || cur.Folder === '+')) entries.push(cur);
+            cur = {};
+            continue;
+        }
+        const m = /^([A-Za-z ]+?) = (.*)$/.exec(line);
+        if (m) cur[m[1].replace(/\s+/g, '')] = m[2];
+    }
+    if (cur.Path && (cur.Size !== undefined || cur.Folder === '+')) entries.push(cur);
+    return entries
+        .filter(e => e.Path !== file)
+        .map(e => ({ path: e.Path, dir: e.Folder === '+' || /\/$/.test(e.Path), size: Number(e.Size) || 0 }));
+}
+
+function pkgExtract(file, entry) {
+    try {
+        return execFileSync('7z', ['x', '-so', file, entry], { maxBuffer: 100 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+    } catch (e) {
+        // RAR5：本机 7z 可能只列不解，回退 rarlab 的 rar
+        return execFileSync('rar', ['p', '-inul', file, entry], { maxBuffer: 100 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+    }
+}
+
+function staticServer(root, port, opts) {
+    opts = opts || {};
     return new Promise((resolve, reject) => {
         const srv = createServer((req, res) => {
+            const parsed = new URL(req.url || '/', 'http://127.0.0.1');
             let rel;
-            try { rel = decodeURIComponent((req.url || '/').split('?')[0]); } catch { rel = '/'; }
+            try { rel = decodeURIComponent(parsed.pathname); } catch { rel = '/'; }
+
+            if (opts.pkgDir && parsed.pathname === '/__pkg/list') {
+                const arc = path.basename(parsed.searchParams.get('arc') || '');
+                if (!/^[A-Za-z0-9._-]+$/.test(arc)) { res.writeHead(400); res.end('bad arc'); return; }
+                const file = path.join(opts.pkgDir, arc);
+                if (!existsSync(file)) { res.writeHead(404); res.end('not found'); return; }
+                try {
+                    const data = JSON.stringify(pkgList(file));
+                    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+                    res.end(data);
+                } catch (e) {
+                    res.writeHead(500); res.end('list failed: ' + e.message);
+                }
+                return;
+            }
+            if (opts.pkgDir && parsed.pathname === '/__pkg/extract') {
+                const arc = path.basename(parsed.searchParams.get('arc') || '');
+                const entry = parsed.searchParams.get('path') || '';
+                if (!/^[A-Za-z0-9._-]+$/.test(arc) || !entry) { res.writeHead(400); res.end('bad args'); return; }
+                const file = path.join(opts.pkgDir, arc);
+                if (!existsSync(file)) { res.writeHead(404); res.end('not found'); return; }
+                try {
+                    const data = pkgExtract(file, entry);
+                    res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store' });
+                    res.end(data);
+                } catch (e) {
+                    res.writeHead(500); res.end('extract failed: ' + e.message);
+                }
+                return;
+            }
             if (rel === '/') rel = '/index.html';
             const target = path.normalize(path.join(root, rel));
             if (!(target === root || target.startsWith(root + path.sep))) {
@@ -110,6 +171,7 @@ mkdirSync(path.dirname(PDF_DST), { recursive: true });
 copyFileSync(path.join(HHUB, 'tests/fixtures/pdf/sample-pdf.bin'), PDF_DST);
 
 // hhub-preview 侧整包入口：宿主明确知道这是 3D 整包，用 opts.kind 覆盖 .zip 的 archive 分类。
+// ZIP 直接读；7z/RAR 走宿主 archive adapter（本工具用 /__pkg/* 调系统 7z/rar）。
 const PKG_HTML = path.join(REPO, '.parity-fixtures', 'package.html');
 writeFileSync(PKG_HTML, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 <link rel="stylesheet" href="/src/hhub-preview.css">
@@ -126,6 +188,39 @@ try {
   window.__err.push(String(e && e.stack || e));
 }
 </script></body></html>`, 'utf8');
+
+const ARCHIVE_HTML = path.join(REPO, '.parity-fixtures', 'package-archive.html');
+writeFileSync(ARCHIVE_HTML, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/src/hhub-preview.css">
+<style>#viewer{width:720px;height:480px}</style></head><body><div id="viewer"></div>
+<script type="module">
+window.__err = [];
+try {
+  const { mount } = await import('/src/index.js');
+  const arc = new URLSearchParams(location.search).get('arc');
+  const blob = await fetch('/.parity-fixtures/' + arc).then(r => { if (!r.ok) throw new Error('fetch ' + r.status); return r.blob(); });
+  const archive = {
+    list: async () => {
+      const r = await fetch('/__pkg/list?arc=' + encodeURIComponent(arc));
+      if (!r.ok) throw new Error('list ' + r.status);
+      return r.json();
+    },
+    extract: async (_rec, p) => {
+      const r = await fetch('/__pkg/extract?arc=' + encodeURIComponent(arc) + '&path=' + encodeURIComponent(p));
+      if (!r.ok) throw new Error('extract ' + r.status);
+      return r.blob();
+    },
+  };
+  await mount(document.getElementById('viewer'), { name: arc, size: blob.size, blob }, { kind: 'model_package', archive });
+  window.__ready = true;
+} catch (e) {
+  window.__err.push(String(e && e.stack || e));
+}
+</script></body></html>`, 'utf8');
+
+for (const f of ['package-gltf.7z', 'package-gltf.rar']) {
+    copyFileSync(path.join(HHUB, 'tests/fixtures/model3d', f), path.join(REPO, '.parity-fixtures', f));
+}
 
 let hhubSrv, previewSrv, page;
 let pass = 0, fail = 0;
@@ -152,7 +247,7 @@ process.on('uncaughtException', async (e) => {
 });
 
 hhubSrv = await staticServer(HHUB, HHUB_PORT);
-previewSrv = await staticServer(REPO, PREVIEW_PORT);
+previewSrv = await staticServer(REPO, PREVIEW_PORT, { pkgDir: path.join(REPO, '.parity-fixtures') });
 
 page = await launch({ root: HHUB, headless: true });
 await page.init();
@@ -163,8 +258,8 @@ const CASES = [
         id: 'epub', name: 'full-capability.epub',
         hhubFile: 'tests/fixtures/ebooks/full-capability.epub',
         previewUrl: '/test/fixtures/ebooks/full-capability.epub',
-        hhubWait: "document.querySelector('.fp-ebook-title') && /\\d+\\s*\\/\\s*\\d+/.test((document.querySelector('.fp-ebook-pos')||{}).textContent||'')",
-        previewWait: "document.querySelector('#viewer .hpv-epub-title') && document.querySelector('#viewer .hpv-epub-frame')",
+        hhubWait: "document.querySelector('.fp-ebook-title') && /\\d+\\s*\\/\\s*\\d+/.test((document.querySelector('.fp-ebook-pos')||{}).textContent||'') && ((document.querySelector('.fp-ebook-frame')||{}).srcdoc||'').length > 100",
+        previewWait: "document.querySelector('#viewer .hpv-epub-title') && ((document.querySelector('#viewer .hpv-epub-frame')||{}).srcdoc||'').length > 100",
         kind: 'epub',
     },
     {
@@ -179,8 +274,8 @@ const CASES = [
         id: 'mobi', name: 'sample-huff.mobi',
         hhubFile: 'tests/fixtures/ebooks/sample-huff.mobi',
         previewUrl: '/test/fixtures/ebooks/sample-huff.mobi',
-        hhubWait: "document.querySelector('.fp-ebook-title') && /\\d+\\s*\\/\\s*\\d+/.test((document.querySelector('.fp-ebook-pos')||{}).textContent||'')",
-        previewWait: "document.querySelector('#viewer .hpv-mobi-title') && document.querySelector('#viewer .hpv-mobi-frame')",
+        hhubWait: "document.querySelector('.fp-ebook-title') && /\\d+\\s*\\/\\s*\\d+/.test((document.querySelector('.fp-ebook-pos')||{}).textContent||'') && ((document.querySelector('.fp-ebook-frame')||{}).srcdoc||'').length > 100",
+        previewWait: "document.querySelector('#viewer .hpv-mobi-title') && ((document.querySelector('#viewer .hpv-mobi-frame')||{}).srcdoc||'').length > 100",
         kind: 'mobi',
     },
     {
@@ -376,12 +471,39 @@ async function runPackageCase(label, b64Name, zipName) {
         `ZIP 整包 ${label} 三角形数一致（HHub ${triOf(hm.stats)} / lib ${triOf(pm.stats)}）`);
     ok(hm.canvas && pm.canvas, `ZIP 整包 ${label} 两侧都有 canvas`);
     await page.screenshot(`${REPO}/.review_tmp/parity-${label}-package.png`);
+    return { hm, pm };
 }
 
-await runPackageCase('gltf', 'package-gltf.zip.b64', 'package-gltf.zip');
+const gltfRef = await runPackageCase('gltf', 'package-gltf.zip.b64', 'package-gltf.zip');
 await runPackageCase('obj', 'package-obj.zip.b64', 'package-obj.zip');
 await runPackageCase('dae', 'package-dae.zip.b64', 'package-dae.zip');
 await runPackageCase('3ds', 'package-3ds.zip.b64', 'package-3ds.zip');
+
+// 7z/RAR：库侧走宿主 archive adapter；HHub 侧用同内容的 ZIP 作为内容参照。
+for (const [label, arc] of [['7z', 'package-gltf.7z'], ['rar', 'package-gltf.rar']]) {
+    console.log('\n── ' + label + '-adapter（' + arc + '）──');
+    await page.goto(`${PREVIEW_BASE}/.parity-fixtures/package-archive.html?arc=${encodeURIComponent(arc)}`);
+    await page.waitFor('window.__ready === true || (window.__err||[]).length > 0', { timeout: 30000, what: 'hhub-preview ' + label + ' 整包' });
+    const err = await page.eval('return window.__err || [];');
+    if (err.length) {
+        console.error('  ❌ hhub-preview ' + label + ' adapter 失败：' + err.slice(0, 2).join(' | '));
+        fail++;
+        continue;
+    }
+    await page.waitFor("document.querySelector('#viewer .hpv-3d-meta') && !/正在解析/.test(document.querySelector('#viewer .hpv-3d-meta').textContent||'')",
+        { timeout: 30000, what: 'hhub-preview ' + label + ' 3D' });
+    const pm = await page.eval(`
+        const v = document.getElementById('viewer');
+        const q = s => v.querySelector(s);
+        const cv = q('.hpv-3d-canvas') || v.querySelector('canvas');
+        return { stats: q('.hpv-3d-meta') ? q('.hpv-3d-meta').textContent.trim() : '', canvas: cv ? { w: cv.width, h: cv.height } : null };
+    `);
+    ok(meshOf(pm.stats) > 0 && meshOf(pm.stats) === meshOf(gltfRef.hm.stats),
+        `${label} adapter 网格数与 HHub ZIP 参照一致（lib ${meshOf(pm.stats)} / ref ${meshOf(gltfRef.hm.stats)}）`);
+    ok(triOf(pm.stats) > 0 && triOf(pm.stats) === triOf(gltfRef.hm.stats),
+        `${label} adapter 三角形数与 HHub ZIP 参照一致（lib ${triOf(pm.stats)} / ref ${triOf(gltfRef.hm.stats)}）`);
+    ok(!!pm.canvas, `${label} adapter 有 canvas`);
+}
 
 console.log(`\n结果: ${pass} 通过 / ${fail} 失败`);
 // 必须**等** close 完成再 exit：否则 SIGTERM 刚发出进程就没了，Chrome 会留在后台。

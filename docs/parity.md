@@ -70,11 +70,12 @@ HHUB_ROOT=/path/to/HHub npm run parity
 - 比较“渲染事实”，不是逐像素：EPUB 章节数/标题/章节 iframe；PDF 页数/canvas/文本层；
   MOBI 节数/标题/章节 iframe；3D（GLB/PLY/FBX/3MF）网格数/三角形数/canvas；
   ZIP 3D 整包（GLTF+bin+tex / OBJ+MTL+tex / DAE+tex / 3DS+tex）。
-- 当前 **34/34**（启动 1 + EPUB 3 + PDF 3 + MOBI 3 + 单文件 3D 4×3=12 + 整包 4×3=12）。
+- 当前 **40/40**（启动 1 + EPUB 3 + PDF 3 + MOBI 3 + 单文件 3D 4×3=12 + ZIP 整包 4×3=12 + 7z/RAR adapter 2×3=6）。
 
 防假通过：
 
 - 任一侧选择器不存在、数字为 0、两侧数字不等 → 失败；
+- 7z/RAR 由宿主 `archive` adapter 提供，parity 工具用系统 `7z`/`rar` 验证 list/extract；
 - 没有 Chrome 时 exit 3（明确跳过），不伪装通过；
 - 已做变异验证：把 lib 的 EPUB 章节数改少 1，parity 立刻 `12/1`；
 - 运行结束 `await page.close()`，不把 headless Chrome 留在后台。
@@ -83,8 +84,7 @@ HHUB_ROOT=/path/to/HHub npm run parity
 
 ## parity 测试缺口
 
-- 纯解析器已 43/43；**浏览器层**已 34/34（单文件 3D + ZIP 整包 GLTF/OBJ/DAE/3DS 已对齐）；
-  仍缺：EPUB 媒体叠加/固定布局、3D 7z/RAR 整包（需宿主 adapter）、PDF AnnotationLayer/Snake、
-  MOBI 进度/区域放大、MHTML；
+- 纯解析器已 43/43；**浏览器层**已 40/40（单文件 3D、ZIP 整包、7z/RAR 宿主 adapter 已对齐）；
+  仍缺：EPUB 媒体叠加/固定布局、PDF AnnotationLayer/Snake、MOBI 进度/区域放大、MHTML；
 - Markdown 的 wasm 解析器仍由宿主注入（不是本库模块）；
 - 迁移每个格式时，先在 HHub 固定夹具与期望，再在本库加对应测试。
