@@ -74,11 +74,11 @@
 
 ## v1.1 计划（2026-12-06）
 
-不急着发版；纯解析器 parity 已 **43/43**，浏览器层基线 **44/44**（EPUB/PDF/MOBI、单文件 3D、ZIP 整包、7z/RAR adapter、PDF 注释层），下一步补齐剩余浏览器层能力，并让 `release:check` 强制实时 parity：
+不急着发版；纯解析器 parity 已 **43/43**，浏览器层基线 **48/48**（EPUB/PDF/MOBI、单文件 3D、ZIP 整包、7z/RAR adapter、PDF 注释层、MOBI 进度/放大），下一步补齐剩余浏览器层能力，并让 `release:check` 强制实时 parity：
 
 1. 🟡 EPUB 基线已过（章节/标题/iframe）；媒体叠加（SMIL）、固定布局缩放、CFI/目录待补；
 2. ✅ 3D 单文件 + ZIP 整包 + 7z/RAR adapter 基线已过（GLTF/OBJ/DAE/3DS 外部贴图）；
 3. ✅ PDF 基线已过（页数/canvas/文本层/AnnotationLayer/AcroForm）；Snake 是宿主游戏层；
-4. 🟡 MOBI 基线已过（节数/标题/iframe）；进度恢复、区域放大待补；
+4. ✅ MOBI 基线已过（节数/标题/iframe/进度恢复/区域放大）；
 5. MHTML：MIME + Content-Location 资源内联；
 6. 每个新 parity 用例必须能在行为改动时**真的变红**（不允许 skip 当通过）。

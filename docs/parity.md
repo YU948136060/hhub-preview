@@ -70,8 +70,8 @@ HHUB_ROOT=/path/to/HHub npm run parity
 - 比较“渲染事实”，不是逐像素：EPUB 章节数/标题/章节 iframe；PDF 页数/canvas/文本层；
   MOBI 节数/标题/章节 iframe；3D（GLB/PLY/FBX/3MF）网格数/三角形数/canvas；
   ZIP 3D 整包（GLTF+bin+tex / OBJ+MTL+tex / DAE+tex / 3DS+tex）；
-  PDF 注释层/AcroForm（注释元素与表单控件数）。
-- 当前 **44/44**（启动 1 + EPUB 3 + PDF 3 + PDF 注释 4 + MOBI 3 + 单文件 3D 4×3=12 + ZIP 整包 4×3=12 + 7z/RAR adapter 2×3=6）。
+  PDF 注释层/AcroForm（注释元素与表单控件数）；MOBI 进度保存/恢复、区域放大。
+- 当前 **48/48**（启动 1 + EPUB 3 + PDF 3 + PDF 注释 4 + MOBI 3 + MOBI 进度/放大 4 + 单文件 3D 4×3=12 + ZIP 整包 4×3=12 + 7z/RAR adapter 2×3=6）。
 
 防假通过：
 
@@ -85,7 +85,7 @@ HHUB_ROOT=/path/to/HHub npm run parity
 
 ## parity 测试缺口
 
-- 纯解析器已 43/43；**浏览器层**已 44/44（单文件 3D、ZIP 整包、7z/RAR adapter、PDF AnnotationLayer/AcroForm 已对齐）；
-  仍缺：EPUB 媒体叠加/固定布局、MOBI 进度/区域放大、MHTML；PDF Snake 是 HHub 宿主游戏层，不属于本库；
+- 纯解析器已 43/43；**浏览器层**已 48/48（单文件 3D、ZIP 整包、7z/RAR adapter、PDF 注释层、MOBI 进度/区域放大已对齐）；
+  仍缺：EPUB 媒体叠加/固定布局、MHTML；PDF Snake 是 HHub 宿主游戏层，不属于本库；
 - Markdown 的 wasm 解析器仍由宿主注入（不是本库模块）；
 - 迁移每个格式时，先在 HHub 固定夹具与期望，再在本库加对应测试。

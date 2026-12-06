@@ -3,6 +3,7 @@ import { formatBytes } from '../classify.js';
 import { buildMobiBook } from '../formats/mobi_book.js';
 import { buildSectionDoc, buildSpreadDoc } from '../formats/mobi_html.js';
 import { buildPairs, pairOf, pairText } from '../formats/mobi_spread.js';
+import { readProgress, saveProgress } from '../formats/mobi_progress.js';
 
 const MAX_BYTES = 100 * 1024 * 1024;
 const CSP = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:";
@@ -53,7 +54,9 @@ export const mobi = {
         const frameWrap = el('div', 'hpv-mobi-framewrap');
         const frame = document.createElement('iframe');
         frame.className = 'hpv-mobi-frame';
-        frame.setAttribute('sandbox', '');
+        // 需要 allow-same-origin 才能读 iframe contentDocument 做固定布局缩放/区域放大；
+        // 章节 HTML 已消毒且 CSP default-src 'none'，无脚本。
+        frame.setAttribute('sandbox', 'allow-same-origin');
         frame.setAttribute('referrerpolicy', 'no-referrer');
         frame.title = book.title || 'MOBI';
         frameWrap.appendChild(frame);
@@ -61,11 +64,26 @@ export const mobi = {
         wrap.appendChild(stage);
         wrap.appendChild(el('div', 'hpv-mobi-note',
             'MOBI 6 / KF8 · 章节 HTML 在无脚本 sandbox 中渲染；图片/字体仅 data: · 固定布局自动缩放'));
+
+        const mag = el('div', 'hpv-mobi-magnify');
+        mag.hidden = true;
+        const magBar = el('div', 'hpv-mobi-magnify-bar');
+        magBar.appendChild(el('span', 'hpv-mobi-magnify-title', '区域放大'));
+        const magClose = el('button', 'hpv-btn hpv-mobi-magnify-close', '关闭');
+        magClose.type = 'button';
+        magBar.appendChild(magClose);
+        const magBody = el('div', 'hpv-mobi-magnify-body');
+        mag.append(magBar, magBody);
+        wrap.appendChild(mag);
+
         ctx.root.appendChild(wrap);
 
         let spreadOn = !!book.spreadDefault;
         let pairs = buildPairs(book, spreadOn);
         if (!pairs.some(p => p.length > 1)) { spreadOn = false; pairs = buildPairs(book, false); }
+        const storage = ctx.opts.storage || (typeof localStorage !== 'undefined' ? localStorage : null);
+        const saved = readProgress(ctx.rec, storage);
+        const restored = saved && saved.section < book.sections.length ? saved.section : -1;
         let cur = 0;
         let baseW = 0, baseH = 0;
 
@@ -84,6 +102,7 @@ export const mobi = {
             const pair = pairs[cur];
             const left = pair[0];
             const right = pair.length > 1 ? pair[1] : -1;
+            saveProgress(ctx.rec, left, '', storage);
             select.value = String(left);
             pos.textContent = pairText(pair, book.sections.length);
             prev.disabled = cur === 0;
@@ -120,6 +139,76 @@ export const mobi = {
             }
         }
 
+        function closeMagnify() {
+            mag.hidden = true;
+            magBody.textContent = '';
+        }
+        function openMagnify(targetId, sourceNode) {
+            let d = null;
+            try { d = frame.contentDocument; } catch (e) { d = null; }
+            if (!d) return;
+            const target = targetId ? d.getElementById(targetId) : null;
+            const node = target || sourceNode;
+            if (!node) return;
+            const clone = node.cloneNode(true);
+            clone.removeAttribute('id');
+            clone.style.display = 'block';
+            clone.style.position = 'relative';
+            clone.style.left = '0';
+            clone.style.top = '0';
+            magBody.textContent = '';
+            magBody.appendChild(clone);
+            mag.hidden = false;
+        }
+        function openPanelZoom(panelNode) {
+            let d = null;
+            try { d = frame.contentDocument; } catch (e) { d = null; }
+            if (!d) return;
+            const page = panelNode.closest('.fp-mobi-fixed-page, #hhub-fixed-page');
+            if (!page) return;
+            const w = book.fixed ? book.fixed.width : page.offsetWidth;
+            const h = book.fixed ? book.fixed.height : page.offsetHeight;
+            const left = panelNode.offsetLeft || 0, top = panelNode.offsetTop || 0;
+            const clone = page.cloneNode(true);
+            clone.style.position = 'absolute';
+            clone.style.left = '0';
+            clone.style.top = '0';
+            clone.style.width = w + 'px';
+            clone.style.height = h + 'px';
+            const box = el('div', 'hpv-mobi-magnify-zoom');
+            box.style.width = (w * 2) + 'px';
+            box.style.height = (h * 2) + 'px';
+            box.appendChild(clone);
+            magBody.textContent = '';
+            magBody.appendChild(box);
+            mag.hidden = false;
+            box.scrollLeft = Math.max(0, left * 2 - 40);
+            box.scrollTop = Math.max(0, top * 2 - 40);
+        }
+        function bindMagnify() {
+            let d = null;
+            try { d = frame.contentDocument; } catch (e) { d = null; }
+            if (!d || !d.body) return;
+            d.querySelectorAll('[data-app-amzn-magnify]').forEach(function (a) {
+                if (a.__hpvMagBound) return;
+                a.__hpvMagBound = true;
+                a.addEventListener('click', function (ev) {
+                    ev.preventDefault();
+                    let data = null;
+                    try { data = JSON.parse(a.getAttribute('data-app-amzn-magnify') || '{}'); } catch (e) { data = null; }
+                    if (data && data.targetId) openMagnify(data.targetId, a);
+                    else openMagnify('', a);
+                });
+            });
+            d.querySelectorAll('.panel').forEach(function (p) {
+                if (p.__hpvMagBound) return;
+                p.__hpvMagBound = true;
+                p.addEventListener('click', function (ev) { ev.preventDefault(); openPanelZoom(p); });
+            });
+        }
+        frame.addEventListener('load', bindMagnify);
+        magClose.addEventListener('click', closeMagnify);
+
         prev.addEventListener('click', function () { show(cur - 1); });
         next.addEventListener('click', function () { show(cur + 1); });
         select.addEventListener('change', function () { show(pairOf(pairs, Number(select.value) || 0)); });
@@ -133,7 +222,7 @@ export const mobi = {
         if (book.fixed && spreadOn) spread.textContent = '单页';
         const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(function () { applyScale(); }) : null;
         if (ro) ro.observe(stage);
-        show(0);
+        show(restored >= 0 ? pairOf(pairs, restored) : 0);
         return function () {
             if (ro) ro.disconnect();
             frame.removeAttribute('srcdoc');

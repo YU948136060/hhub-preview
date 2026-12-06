@@ -223,6 +223,30 @@ try {
 for (const f of ['package-gltf.7z', 'package-gltf.rar']) {
     copyFileSync(path.join(HHUB, 'tests/fixtures/model3d', f), path.join(REPO, '.parity-fixtures', f));
 }
+copyFileSync(path.join(HHUB, 'tests/fixtures/ebooks/sample-kf8-spread.azw3'),
+    path.join(REPO, '.parity-fixtures', 'sample-kf8-spread.azw3'));
+copyFileSync(path.join(HHUB, 'tests/fixtures/ebooks/sample-huff.mobi'),
+    path.join(REPO, '.parity-fixtures', 'sample-huff.mobi'));
+
+const MOBI_HTML = path.join(REPO, '.parity-fixtures', 'mobi.html');
+writeFileSync(MOBI_HTML, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/src/hhub-preview.css">
+<style>#viewer{width:820px;height:640px}</style></head><body><div id="viewer"></div>
+<script type="module">
+window.__err = [];
+try {
+  const { mount } = await import('/src/index.js');
+  const url = new URLSearchParams(location.search).get('url');
+  const blob = await fetch(url).then(r => { if (!r.ok) throw new Error('fetch ' + r.status); return r.blob(); });
+  const rec = { name: url.split('/').pop(), size: blob.size, blob };
+  const viewer = document.getElementById('viewer');
+  window.__mobi = { rec, remount: () => mount(viewer, rec) };
+  await mount(viewer, rec);
+  window.__ready = true;
+} catch (e) {
+  window.__err.push(String(e && e.stack || e));
+}
+</script></body></html>`, 'utf8');
 
 let hhubSrv, previewSrv, page;
 let pass = 0, fail = 0;
@@ -554,6 +578,96 @@ for (const [label, arc] of [['7z', 'package-gltf.7z'], ['rar', 'package-gltf.rar
     ok(triOf(pm.stats) > 0 && triOf(pm.stats) === triOf(gltfRef.hm.stats),
         `${label} adapter 三角形数与 HHub ZIP 参照一致（lib ${triOf(pm.stats)} / ref ${triOf(gltfRef.hm.stats)}）`);
     ok(!!pm.canvas, `${label} adapter 有 canvas`);
+}
+
+// ── MOBI 进度恢复 ─────────────────────────────────────────────────────
+{
+    console.log('\n── mobi-progress ──');
+    const b64 = readFileSync(path.join(HHUB, 'tests/fixtures/ebooks/sample-huff.mobi')).toString('base64');
+    await page.goto(`${HHUB_BASE}/.review_tmp/parity-hhub.html`);
+    await page.waitFor('window.__ready === true', { timeout: 20000, what: 'HHub 静态宿主' });
+    const hp = await page.eval(`
+        const bin = atob(${JSON.stringify(b64)});
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        const rec = { name: 'sample-huff.mobi', size: arr.length, blob: new Blob([arr]) };
+        await window.HHubPreview.open(rec);
+        for (let i = 0; i < 200; i++) {
+            if (/\\/\\s*\\d+/.test((document.querySelector('.fp-ebook-pos') || {}).textContent || '')) break;
+            await new Promise(r => setTimeout(r, 100));
+        }
+        const next = Array.from(document.querySelectorAll('.fp-ebook-bar .fp-ebook-btn')).find(b => b.textContent.trim() === '下一页');
+        next.click(); await new Promise(r => setTimeout(r, 250));
+        next.click(); await new Promise(r => setTimeout(r, 250));
+        const saved = (document.querySelector('.fp-ebook-pos') || {}).textContent.trim();
+        window.HHubPreview.close();
+        await window.HHubPreview.open(rec);
+        for (let i = 0; i < 200; i++) {
+            const p = (document.querySelector('.fp-ebook-pos') || {}).textContent || '';
+            if (/\\/\\s*\\d+/.test(p)) break;
+            await new Promise(r => setTimeout(r, 100));
+        }
+        return { saved, restored: (document.querySelector('.fp-ebook-pos') || {}).textContent.trim() };
+    `);
+    await page.goto(`${PREVIEW_BASE}/.parity-fixtures/mobi.html?url=${encodeURIComponent('/.parity-fixtures/sample-huff.mobi')}`);
+    await page.waitFor('window.__ready === true', { timeout: 20000, what: 'hhub-preview mobi 页' });
+    const lp = await page.eval(`
+        const v = document.getElementById('viewer');
+        const next = Array.from(v.querySelectorAll('.hpv-mobi-nav .hpv-btn')).find(b => b.textContent.trim() === '下一页');
+        next.click(); await new Promise(r => setTimeout(r, 250));
+        next.click(); await new Promise(r => setTimeout(r, 250));
+        const saved = (v.querySelector('.hpv-mobi-pos') || {}).textContent.trim();
+        await window.__mobi.remount();
+        await new Promise(r => setTimeout(r, 250));
+        return { saved, restored: (v.querySelector('.hpv-mobi-pos') || {}).textContent.trim() };
+    `);
+    ok(hp.saved === lp.saved && /\d+\s*\/\s*\d+/.test(hp.saved), `MOBI 进度保存一致（HHub ${hp.saved} / lib ${lp.saved}）`);
+    ok(hp.restored === lp.restored && /\d+\s*\/\s*\d+/.test(hp.restored), `MOBI 进度恢复一致（HHub ${hp.restored} / lib ${lp.restored}）`);
+}
+
+// ── MOBI 区域放大 ─────────────────────────────────────────────────────
+{
+    console.log('\n── mobi-magnify ──');
+    const b64 = readFileSync(path.join(HHUB, 'tests/fixtures/ebooks/sample-kf8-spread.azw3')).toString('base64');
+    await page.goto(`${HHUB_BASE}/.review_tmp/parity-hhub.html`);
+    await page.waitFor('window.__ready === true', { timeout: 20000, what: 'HHub 静态宿主' });
+    const hm = await page.eval(`
+        const bin = atob(${JSON.stringify(b64)});
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        await window.HHubPreview.open({ name: 'sample-kf8-spread.azw3', size: arr.length, blob: new Blob([arr]) });
+        for (let i = 0; i < 250; i++) {
+            const f = document.querySelector('.fp-mobi-frame');
+            if (f && /Page 1/.test(f.srcdoc || '')) break;
+            await new Promise(r => setTimeout(r, 100));
+        }
+        const next = Array.from(document.querySelectorAll('.fp-ebook-bar .fp-ebook-btn')).find(b => b.textContent.trim() === '下一页');
+        next.click(); await new Promise(r => setTimeout(r, 500));
+        const f = document.querySelector('.fp-mobi-frame');
+        const d = f ? f.contentDocument : null;
+        const a = d && d.querySelector('[data-app-amzn-magnify]');
+        if (a) a.click();
+        await new Promise(r => setTimeout(r, 150));
+        const overlay = document.querySelector('.fp-mobi-magnify');
+        return { anchor: !!a, open: overlay ? !overlay.hidden : false, text: overlay ? overlay.textContent : '' };
+    `);
+    await page.goto(`${PREVIEW_BASE}/.parity-fixtures/mobi.html?url=${encodeURIComponent('/.parity-fixtures/sample-kf8-spread.azw3')}`);
+    await page.waitFor('window.__ready === true', { timeout: 20000, what: 'hhub-preview mobi 页' });
+    const lm = await page.eval(`
+        const v = document.getElementById('viewer');
+        const next = Array.from(v.querySelectorAll('.hpv-mobi-nav .hpv-btn')).find(b => b.textContent.trim() === '下一页');
+        next.click(); await new Promise(r => setTimeout(r, 500));
+        const f = v.querySelector('.hpv-mobi-frame');
+        const d = f ? f.contentDocument : null;
+        const a = d && d.querySelector('[data-app-amzn-magnify]');
+        if (a) a.click();
+        await new Promise(r => setTimeout(r, 150));
+        const overlay = v.querySelector('.hpv-mobi-magnify');
+        return { anchor: !!a, open: overlay ? !overlay.hidden : false, text: overlay ? overlay.textContent : '' };
+    `);
+    ok(hm.anchor && lm.anchor, 'MOBI 区域放大：两侧都找到 magnify 锚点');
+    ok(hm.open && lm.open && /MAGNIFIED TARGET/.test(hm.text) && /MAGNIFIED TARGET/.test(lm.text),
+        'MOBI 区域放大：两侧都打开目标浮层');
 }
 
 console.log(`\n结果: ${pass} 通过 / ${fail} 失败`);
