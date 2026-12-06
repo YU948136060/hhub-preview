@@ -297,6 +297,14 @@ const CASES = [
         kind: 'epub',
     },
     {
+        id: 'epub-fixed', name: 'full-capability.epub',
+        hhubFile: 'tests/fixtures/ebooks/full-capability.epub',
+        previewUrl: '/test/fixtures/ebooks/full-capability.epub',
+        hhubWait: "document.querySelector('.fp-ebook-frame')",
+        previewWait: "document.querySelector('#viewer .hpv-epub-frame')",
+        kind: 'epub-fixed',
+    },
+    {
         id: 'epub-media', name: 'full-capability.epub',
         hhubFile: 'tests/fixtures/ebooks/full-capability.epub',
         previewUrl: '/test/fixtures/ebooks/full-capability.epub',
@@ -432,6 +440,17 @@ for (const c of CASES) {
         return true;
     `);
     await page.waitFor(c.hhubWait, { timeout: 30000, what: 'HHub ' + c.id });
+    if (c.kind === 'epub-fixed') {
+        await page.eval(`
+            const next = Array.from(document.querySelectorAll('.fp-ebook-bar .fp-ebook-btn')).find(b => b.textContent.trim() === '下一章');
+            next.click();
+            await new Promise(r => setTimeout(r, 350));
+            next.click();
+            return true;
+        `);
+        await page.waitFor("(() => { const f = document.querySelector('.fp-ebook-frame'); const d = f && f.contentDocument; return !!(d && d.querySelector('.fixed-page') && /3\\s*\\/\\s*4/.test((document.querySelector('.fp-ebook-pos')||{}).textContent||'')); })()",
+            { timeout: 30000, what: 'HHub EPUB 固定布局第 3 章' });
+    }
     if (c.kind === 'pdf-annotations') {
         await page.eval(`
             const b = Array.from(document.querySelectorAll('.fp-pdf-bar .fp-btn')).find(x => x.textContent.trim() === '下一页');
@@ -483,6 +502,17 @@ for (const c of CASES) {
             waSubframe: (() => { const f = q('.fp-webarchive-frame'); const d = f ? f.contentDocument : null; const nf = d && d.querySelector('iframe.wa-frame'); const nd = nf && nf.contentDocument; return nd && nd.body ? nd.body.innerText.slice(0, 200) : ''; })(),
             waPwned: (() => { const f = q('.fp-webarchive-frame'); const d = f ? f.contentDocument : null; return d && d.defaultView ? d.defaultView.__pwned : -1; })(),
             waMeta: txt('.fp-webarchive-meta'),
+            epubFixed: (() => {
+                const f = q('.fp-ebook-frame'); const d = f ? f.contentDocument : null;
+                const page = d && d.querySelector('.fixed-page');
+                return {
+                    pos: txt('.fp-ebook-pos'), pageW: page ? page.offsetWidth : 0,
+                    pageH: page ? page.offsetHeight : 0,
+                    frameW: f ? f.style.width : '', frameH: f ? f.style.height : '',
+                    transform: f ? f.style.transform : '', fixedClass: f ? f.classList.contains('is-fixed') : false,
+                    foot: txt('.fp-foot'),
+                };
+            })(),
         };
     `);
 
@@ -500,6 +530,16 @@ for (const c of CASES) {
     // hhub-preview：直接走公开 demo 的 ?url= 入口
     await page.goto(`${PREVIEW_BASE}/demo/?url=${encodeURIComponent(c.previewUrl)}`);
     await page.waitFor(c.previewWait, { timeout: 30000, what: 'hhub-preview ' + c.id });
+    if (c.kind === 'epub-fixed') {
+        await page.eval(`
+            const sel = document.querySelector('#viewer .hpv-epub-select');
+            sel.value = '2';
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+            return true;
+        `);
+        await page.waitFor("(() => { const f = document.querySelector('#viewer .hpv-epub-frame'); const d = f && f.contentDocument; return !!(d && d.querySelector('.fixed-page') && /3\\s*\\/\\s*4/.test((document.querySelector('#viewer .hpv-epub-pos')||{}).textContent||'')); })()",
+            { timeout: 30000, what: 'hhub-preview EPUB 固定布局第 3 章' });
+    }
     if (c.kind === 'epub-media') {
         await page.eval(`
             const sel = document.querySelector('#viewer .hpv-epub-select');
@@ -568,10 +608,31 @@ for (const c of CASES) {
             waSubframe: (() => { const f = q('.hpv-webarchive-frame'); const d = f ? f.contentDocument : null; const nf = d && d.querySelector('iframe.wa-frame'); const nd = nf && nf.contentDocument; return nd && nd.body ? nd.body.innerText.slice(0, 200) : ''; })(),
             waPwned: (() => { const f = q('.hpv-webarchive-frame'); const d = f ? f.contentDocument : null; return d && d.defaultView ? d.defaultView.__pwned : -1; })(),
             waMeta: txt('.hpv-webarchive-meta'),
+            epubFixed: (() => {
+                const f = q('.hpv-epub-frame'); const d = f ? f.contentDocument : null;
+                const page = d && d.querySelector('.fixed-page');
+                return {
+                    pos: txt('.hpv-epub-pos'), pageW: page ? page.offsetWidth : 0,
+                    pageH: page ? page.offsetHeight : 0,
+                    frameW: f ? f.style.width : '', frameH: f ? f.style.height : '',
+                    transform: f ? f.style.transform : '', fixedClass: f ? f.classList.contains('is-fixed') : false,
+                    foot: txt('.hpv-foot'),
+                };
+            })(),
         };
     `);
 
-    if (c.kind === 'webarchive') {
+    if (c.kind === 'epub-fixed') {
+        const hmF = hm.epubFixed || {}, pmF = pm.epubFixed || {};
+        ok(hmF.pos === '3 / 4' && pmF.pos === '3 / 4', `epub-fixed 两侧都到第 3 章（HHub ${hmF.pos} / lib ${pmF.pos}）`);
+        ok(hmF.fixedClass && pmF.fixedClass && hmF.frameW === '600px' && pmF.frameW === '600px'
+            && hmF.frameH === '800px' && pmF.frameH === '800px',
+            `epub-fixed 页框 600×800（${hmF.frameW}×${hmF.frameH} / ${pmF.frameW}×${pmF.frameH}）`);
+        ok(/^scale\(/.test(hmF.transform) && /^scale\(/.test(pmF.transform),
+            `epub-fixed 两侧等比缩放（${hmF.transform} / ${pmF.transform}）`);
+        ok(hmF.pageW === 600 && pmF.pageW === 600 && hmF.pageH === 800 && pmF.pageH === 800 && /固定布局 600×800/.test(hmF.foot) && /固定布局 600×800/.test(pmF.foot),
+            `epub-fixed 页面渲染尺寸/页脚一致（${hmF.pageW}×${hmF.pageH} / ${pmF.pageW}×${pmF.pageH}；foot="${hmF.foot}" / "${pmF.foot}"）`);
+    } else if (c.kind === 'webarchive') {
         ok(/WebArchive 测试/.test(hm.waText) && /WebArchive 测试/.test(pm.waText) && /MARKER_WA_20261206/.test(hm.waText) && /MARKER_WA_20261206/.test(pm.waText),
             `webarchive 正文一致（HHub="${hm.waText.slice(0, 32)}" / lib="${pm.waText.slice(0, 32)}"）`);
         ok(hm.waScripts === 0 && pm.waScripts === 0, `webarchive 两侧 script 都被移除（HHub ${hm.waScripts} / lib ${pm.waScripts}）`);

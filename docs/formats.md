@@ -30,7 +30,7 @@
 | `pdf` | `viewers/pdf.js` | PDF.js Canvas + 文本层；翻页/缩放/适合宽度 | 50MB |
 | `model` | `viewers/model3d.js` | GLB/GLTF/STL/OBJ；Orbit 旋转/缩放/平移 | 100MB |
 | `mobi` | `viewers/mobi.js` | MOBI 6 / KF8：章节 HTML、固定布局缩放/双页 | 100MB |
-| `epub` | `viewers/epub.js` | EPUB 2/3：OPF/spine、章节 XHTML、图片内联 | 16MB/章 |
+| `epub` | `viewers/epub.js` | EPUB 2/3：OPF/spine、章节 XHTML、图片/CSS 内联、固定布局缩放、CFI 进度 | 16MB/章 |
 | `mhtml` | `viewers/mhtml.js` | MIME multipart/related：HTML + Content-Location/CID 内嵌图；sandbox | 30MB |
 | `webarchive` | `viewers/webarchive.js` | Safari binary/XML plist：CSS/图片/字体内联、子框架、sandbox | 30MB |
 

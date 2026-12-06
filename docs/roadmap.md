@@ -67,16 +67,16 @@
 
 ## 当前状态（v1.0.2，2026-12-06）
 
-- `npm test` **87/0**，parity **45/45**（纯解析器）+ **75/75**（浏览器层），运行时 adapter **7/0**；
+- `npm test` **89/0**，parity **45/45**（纯解析器）+ **79/79**（浏览器层），运行时 adapter **7/0**；
 - 30 个内置 viewer；HHub 仍是完整实现的事实来源；
-- 已知未迁移：Markdown 解析器本体（宿主注入）、EPUB 固定布局/CFI、PDF Snake（宿主游戏层）。
-  EPUB 媒体叠加、3D 整包、MOBI 进度/放大、MHTML、WebArchive 已迁移。
+- 已知未迁移：Markdown 解析器本体（宿主注入）、PDF Snake（宿主游戏层）。
+  EPUB 固定布局/CFI、媒体叠加、3D 整包、MOBI 进度/放大、MHTML、WebArchive 已迁移。
 
 ## v1.1 计划（2026-12-06）
 
-不急着发版；纯解析器 parity 已 **45/45**，浏览器层基线 **75/75**（EPUB/PDF/MOBI、单文件 3D、ZIP 整包、7z/RAR adapter、PDF 注释层、MOBI 进度/放大、EPUB 媒体叠加、MHTML、WebArchive），下一步补齐剩余浏览器层能力，并让 `release:check` 强制实时 parity：
+不急着发版；纯解析器 parity 已 **45/45**，浏览器层基线 **79/79**（EPUB/EPUB 固定布局/PDF/MOBI、单文件 3D、ZIP 整包、7z/RAR adapter、PDF 注释层、MOBI 进度/放大、EPUB 媒体叠加、MHTML、WebArchive），下一步补齐剩余浏览器层能力，并让 `release:check` 强制实时 parity：
 
-1. 🟡 EPUB 基线已过（章节/标题/iframe/媒体叠加 SMIL）；固定布局按回流显示、CFI 未做；
+1. ✅ EPUB 基线已过（章节/标题/iframe/媒体叠加 SMIL/固定布局 600×800 缩放/CFI 进度）；
 2. ✅ 3D 单文件 + ZIP 整包 + 7z/RAR adapter 基线已过（GLTF/OBJ/DAE/3DS 外部贴图）；
 3. ✅ PDF 基线已过（页数/canvas/文本层/AnnotationLayer/AcroForm）；Snake 是宿主游戏层；
 4. ✅ MOBI 基线已过（节数/标题/iframe/进度恢复/区域放大）；

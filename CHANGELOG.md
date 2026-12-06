@@ -10,6 +10,7 @@
   - 测试 **87/0**；纯解析器 parity **45/45**；浏览器层 parity **75/75**
   - 夹具：`test/fixtures/webarchive/{sample,sample-xml}.webarchive`
 - 分类新增 `webarchive`；内置模块 30 个。
+- EPUB 固定布局与 CFI：`rendition:layout`/`page-spread`/viewport 解析，600×800 等页面等比缩放；`epubcfi` 生成/解析/本机进度恢复；测试 **89/0**、浏览器 parity **79/79**。
 
 ## 1.0.2 — 2026-12-05
 
