@@ -36,7 +36,8 @@ export async function mount(container, rec, opts) {
     container.appendChild(foot);
 
     const kindInfo = previewKind(rec.name, rec.fileType, rec.size);
-    let kind = kindInfo.kind;
+    // 宿主可以在明确知道文件实际类型时覆盖（如 ZIP 3D 整包 -> model_package）。
+    let kind = opts.kind || kindInfo.kind;
     let mod = get(kind);
     let fallback = '';
     if (!mod && isTextKind(kind)) {

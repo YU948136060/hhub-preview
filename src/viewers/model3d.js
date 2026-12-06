@@ -11,6 +11,9 @@ const OBJ_URL = new URL('../vendor/three/OBJLoader.js', import.meta.url).href;
 const PLY_URL = new URL('../vendor/three/PLYLoader.js', import.meta.url).href;
 const FBX_URL = new URL('../vendor/three/FBXLoader.js', import.meta.url).href;
 const TMF_URL = new URL('../vendor/three/3MFLoader.js', import.meta.url).href;
+const MTL_URL = new URL('../vendor/three/MTLLoader.js', import.meta.url).href;
+const COLLADA_URL = new URL('../vendor/three/ColladaLoader.js', import.meta.url).href;
+const TDS_URL = new URL('../vendor/three/TDSLoader.js', import.meta.url).href;
 
 export function fitDistance(radius, fovDeg, aspect) {
     const r = Math.max(Number(radius) || 0, 0.001);
@@ -23,15 +26,17 @@ export function fitDistance(radius, fovDeg, aspect) {
 export const model3d = {
     async render(ctx) {
         if (!ctx.rec.blob) throw new Error('缺少文件内容（rec.blob）');
-        if (ctx.rec.blob.size > MAX_BYTES) throw new Error('3D 文件超过 100MB，不预览');
-        const ext = String(ctx.rec.name || '').toLowerCase().split('.').pop();
-        if (['glb', 'gltf', 'stl', 'obj', 'ply', 'fbx', '3mf'].indexOf(ext) < 0) throw new Error('暂不支持该 3D 格式：' + ext);
+        const pkg = (ctx.opts && ctx.opts.modelPackage) || null;
+        if ((pkg ? pkg.packageSize : ctx.rec.blob.size) > MAX_BYTES) throw new Error('3D 文件超过 100MB，不预览');
+        const displayName = (pkg && pkg.mainName) || ctx.rec.name;
+        const ext = String(displayName || '').toLowerCase().split('.').pop();
+        if (['glb', 'gltf', 'stl', 'obj', 'ply', 'fbx', '3mf', 'dae', '3ds'].indexOf(ext) < 0) throw new Error('暂不支持该 3D 格式：' + ext);
 
         const THREE = await import(THREE_URL);
         const { OrbitControls } = await import(ORBIT_URL);
         const wrap = el('div', 'hpv-3d');
         const head = el('div', 'hpv-3d-head');
-        head.appendChild(el('strong', '', ctx.rec.name || '3D'));
+        head.appendChild(el('strong', '', displayName || '3D'));
         const meta = el('span', 'hpv-3d-meta', '正在解析…');
         head.appendChild(meta);
         const stage = el('div', 'hpv-3d-stage');
@@ -42,19 +47,52 @@ export const model3d = {
         wrap.append(head, stage, foot);
         ctx.root.appendChild(wrap);
 
+        // 整包模式：把包内条目映射成 blob: URL，loader 的相对路径（.bin/贴图）
+        // 由 LoadingManager 解析；缺条目给 1×1 透明图，绝不回落网络。
+        const blobUrls = [];
+        let manager = null;
+        function cleanPath(p) {
+            let s = String(p || '').replace(/\\/g, '/');
+            try { s = decodeURIComponent(s); } catch (e) {}
+            return s.replace(/^\.?\//, '');
+        }
+        function lookupBlob(ref) {
+            const p = cleanPath(ref);
+            if (!p) return null;
+            const base = p.split('/').pop();
+            for (const r of (pkg ? pkg.resources : [])) {
+                if (r.path === p || r.rootPath === p || r.path.split('/').pop() === base) return r.blob;
+            }
+            return null;
+        }
+        if (pkg) {
+            manager = new THREE.LoadingManager();
+            const cache = new Map();
+            manager.setURLModifier(function (url) {
+                if (/^(data|blob):/i.test(url)) return url;
+                if (cache.has(url)) return cache.get(url);
+                const b = lookupBlob(url);
+                if (!b) return EMPTY_PNG;
+                const u = URL.createObjectURL(b);
+                blobUrls.push(u);
+                cache.set(url, u);
+                return u;
+            });
+        }
+
         let object;
         try {
             if (ext === 'glb') {
                 const buf = await ctx.rec.blob.arrayBuffer();
                 const m = await import(GLTF_URL);
                 object = await new Promise(function (resolve, reject) {
-                    new m.GLTFLoader().parse(buf, '', function (gltf) { resolve(gltf.scene); }, reject);
+                    new m.GLTFLoader(manager || undefined).parse(buf, '', function (gltf) { resolve(gltf.scene); }, reject);
                 });
             } else if (ext === 'gltf') {
                 const text = await ctx.rec.blob.text();
                 const m = await import(GLTF_URL);
                 object = await new Promise(function (resolve, reject) {
-                    new m.GLTFLoader().parse(text, '', function (gltf) { resolve(gltf.scene); }, reject);
+                    new m.GLTFLoader(manager || undefined).parse(text, '', function (gltf) { resolve(gltf.scene); }, reject);
                 });
             } else if (ext === 'stl') {
                 const m = await import(STL_URL);
@@ -67,18 +105,55 @@ export const model3d = {
                 object = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x9dd7ff, metalness: 0.1, roughness: 0.6 }));
             } else if (ext === 'fbx') {
                 const m = await import(FBX_URL);
-                const loader = new m.FBXLoader();
+                const loader = new m.FBXLoader(manager || undefined);
                 // 单文件 FBX 的外部贴图不在手边：禁止 loader 去猜相对路径/联网。
-                loader.manager.setURLModifier(function (url) {
-                    return /^(data|blob):/i.test(url) ? url : EMPTY_PNG;
-                });
+                // 整包模式由 manager 映射到包内 blob，不再走这个屏蔽。
+                if (!pkg) {
+                    loader.manager.setURLModifier(function (url) {
+                        return /^(data|blob):/i.test(url) ? url : EMPTY_PNG;
+                    });
+                }
                 object = loader.parse(await ctx.rec.blob.arrayBuffer(), '');
             } else if (ext === '3mf') {
                 const m = await import(TMF_URL);
                 object = new m.ThreeMFLoader().parse(await ctx.rec.blob.arrayBuffer());
+            } else if (ext === 'dae') {
+                const m = await import(COLLADA_URL);
+                const loader = new m.ColladaLoader(manager || undefined);
+                if (!pkg) {
+                    loader.manager.setURLModifier(function (url) {
+                        return /^(data|blob):/i.test(url) ? url : EMPTY_PNG;
+                    });
+                }
+                const collada = loader.parse(await ctx.rec.blob.text(), '');
+                object = collada && (collada.scene || collada);
+            } else if (ext === '3ds') {
+                const m = await import(TDS_URL);
+                const loader = new m.TDSLoader(manager || undefined);
+                if (!pkg) {
+                    loader.manager.setURLModifier(function (url) {
+                        return /^(data|blob):/i.test(url) ? url : EMPTY_PNG;
+                    });
+                }
+                object = loader.parse(await ctx.rec.blob.arrayBuffer(), '');
             } else {
                 const m = await import(OBJ_URL);
-                object = new m.OBJLoader().parse(await ctx.rec.blob.text());
+                const loader = new m.OBJLoader(manager || undefined);
+                const text = await ctx.rec.blob.text();
+                if (pkg) {
+                    const mm = /^\s*mtllib\s+(.+)$/mi.exec(text);
+                    if (mm) {
+                        const mtlName = String(mm[1]).trim().split(/\s+/)[0];
+                        const mtlBlob = lookupBlob(mtlName);
+                        if (!mtlBlob) throw new Error('OBJ 声明的 MTL 不在包内：' + mtlName);
+                        const mtlMod = await import(MTL_URL);
+                        const mtlLoader = new mtlMod.MTLLoader(manager);
+                        const materials = mtlLoader.parse(await mtlBlob.text(), '');
+                        if (materials && materials.preload) materials.preload();
+                        loader.setMaterials(materials);
+                    }
+                }
+                object = loader.parse(text);
             }
         } catch (e) {
             throw new Error('3D 解析失败：' + (e && e.message || e));
@@ -136,7 +211,7 @@ export const model3d = {
         }
         resize();
         resetView();
-        meta.textContent = meshes + ' 网格 · ' + triangles.toLocaleString() + ' 三角形 · ' + formatBytes(ctx.rec.blob.size);
+        meta.textContent = meshes + ' 网格 · ' + triangles.toLocaleString() + ' 三角形 · ' + formatBytes(pkg ? pkg.packageSize : ctx.rec.blob.size);
         ctx.setFoot('3D · ' + meshes + ' 网格 · ' + triangles + ' 三角形 · Three.js r160');
         const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(function () { resize(); }) : null;
         if (ro) ro.observe(stage);
@@ -155,6 +230,7 @@ export const model3d = {
             });
             renderer.dispose();
             canvas.width = canvas.height = 0;
+            blobUrls.forEach(function (u) { try { URL.revokeObjectURL(u); } catch (e) {} });
         };
     },
 };

@@ -69,7 +69,8 @@ HHUB_ROOT=/path/to/HHub npm run parity
 - 同一夹具分别在 **HHub 生产预览入口** 与 **hhub-preview demo** 中渲染；
 - 比较“渲染事实”，不是逐像素：EPUB 章节数/标题/章节 iframe；PDF 页数/canvas/文本层；
   MOBI 节数/标题/章节 iframe；3D（GLB/PLY/FBX/3MF）网格数/三角形数/canvas；
-- 当前 **22/22**（启动 1 + EPUB 3 + PDF 3 + MOBI 3 + 3D 4 格式 × 3 = 12）。
+  ZIP 3D 整包（GLTF+bin+tex / OBJ+MTL+tex / DAE+tex / 3DS+tex）。
+- 当前 **34/34**（启动 1 + EPUB 3 + PDF 3 + MOBI 3 + 单文件 3D 4×3=12 + 整包 4×3=12）。
 
 防假通过：
 
@@ -82,7 +83,8 @@ HHUB_ROOT=/path/to/HHub npm run parity
 
 ## parity 测试缺口
 
-- 纯解析器已 43/43；**浏览器层**已 22/22（单文件 3D 的 GLB/PLY/FBX/3MF 已对齐）；
-  仍缺：EPUB 媒体叠加/固定布局、3D 外部资源整包、PDF AnnotationLayer/Snake、MOBI 进度/区域放大、MHTML；
+- 纯解析器已 43/43；**浏览器层**已 34/34（单文件 3D + ZIP 整包 GLTF/OBJ/DAE/3DS 已对齐）；
+  仍缺：EPUB 媒体叠加/固定布局、3D 7z/RAR 整包（需宿主 adapter）、PDF AnnotationLayer/Snake、
+  MOBI 进度/区域放大、MHTML；
 - Markdown 的 wasm 解析器仍由宿主注入（不是本库模块）；
 - 迁移每个格式时，先在 HHub 固定夹具与期望，再在本库加对应测试。

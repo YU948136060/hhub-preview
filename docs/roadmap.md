@@ -67,17 +67,17 @@
 
 ## 当前状态（v1.0.2，2026-12-06）
 
-- `npm test` **67/0**，parity **43/43**（纯解析器），运行时 adapter **7/0**；
+- `npm test` **70/0**，parity **43/43**（纯解析器）+ **34/34**（浏览器层），运行时 adapter **7/0**；
 - 27 个内置 viewer；HHub 仍是完整实现的事实来源；
 - 已知未迁移：Markdown 解析器本体（宿主注入）、EPUB 媒体叠加/CFI/固定布局缩放、
   3D 的 PLY/FBX/3MF/外部整包、PDF AnnotationLayer/Snake、MOBI 进度/区域放大、MHTML。
 
 ## v1.1 计划（2026-12-06）
 
-不急着发版；纯解析器 parity 已 **43/43**，浏览器层基线 **22/22**（EPUB/PDF/MOBI/GLB/PLY/FBX/3MF），下一步补齐剩余浏览器层能力，并让 `release:check` 强制实时 parity：
+不急着发版；纯解析器 parity 已 **43/43**，浏览器层基线 **34/34**（EPUB/PDF/MOBI、单文件 3D、ZIP 整包 GLTF/OBJ/DAE/3DS），下一步补齐剩余浏览器层能力，并让 `release:check` 强制实时 parity：
 
 1. 🟡 EPUB 基线已过（章节/标题/iframe）；媒体叠加（SMIL）、固定布局缩放、CFI/目录待补；
-2. 🟡 3D 单文件基线已过（GLB/PLY/FBX/3MF 的网格/三角形/canvas）；外部贴图整包待补；
+2. 🟡 3D 单文件 + ZIP 整包基线已过（GLTF/OBJ/DAE/3DS 外部贴图）；7z/RAR 整包需宿主 adapter；
 3. 🟡 PDF 基线已过（页数/canvas/文本层）；AnnotationLayer、Snake 待补；
 4. 🟡 MOBI 基线已过（节数/标题/iframe）；进度恢复、区域放大待补；
 5. MHTML：MIME + Content-Location 资源内联；

@@ -97,6 +97,7 @@ try {
   await import('/static/js/social/preview/ebook.js');
   await import('/static/js/social/preview/pdf/pdf.js');
   await import('/static/js/social/preview/model3d/model3d.js');
+  await import('/static/js/social/preview/model3d/model_package.js');
   window.__ready = true;
 } catch (e) {
   window.__err.push(String(e && e.stack || e));
@@ -107,6 +108,24 @@ try {
 const PDF_DST = path.join(REPO, '.parity-fixtures', 'sample.pdf');
 mkdirSync(path.dirname(PDF_DST), { recursive: true });
 copyFileSync(path.join(HHUB, 'tests/fixtures/pdf/sample-pdf.bin'), PDF_DST);
+
+// hhub-preview 侧整包入口：宿主明确知道这是 3D 整包，用 opts.kind 覆盖 .zip 的 archive 分类。
+const PKG_HTML = path.join(REPO, '.parity-fixtures', 'package.html');
+writeFileSync(PKG_HTML, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/src/hhub-preview.css">
+<style>#viewer{width:720px;height:480px}</style></head><body><div id="viewer"></div>
+<script type="module">
+window.__err = [];
+try {
+  const { mount } = await import('/src/index.js');
+  const url = new URLSearchParams(location.search).get('url');
+  const blob = await fetch(url).then(r => { if (!r.ok) throw new Error('fetch ' + r.status); return r.blob(); });
+  await mount(document.getElementById('viewer'), { name: url.split('/').pop(), size: blob.size, blob }, { kind: 'model_package' });
+  window.__ready = true;
+} catch (e) {
+  window.__err.push(String(e && e.stack || e));
+}
+</script></body></html>`, 'utf8');
 
 let hhubSrv, previewSrv, page;
 let pass = 0, fail = 0;
@@ -299,6 +318,70 @@ for (const c of CASES) {
     }
     await page.screenshot(`${REPO}/.review_tmp/parity-${c.id}.png`);
 }
+
+// ── ZIP 3D 整包（GLTF/OBJ/... + 外部资源）──────────────────────────────
+async function runPackageCase(label, b64Name, zipName) {
+    console.log('\n── ' + label + '（' + zipName + '）──');
+    const zip = Buffer.from(
+        readFileSync(path.join(HHUB, 'tests/fixtures/model3d/' + b64Name), 'utf8').trim(), 'base64');
+    const pkgPath = path.join(REPO, '.parity-fixtures', zipName);
+    writeFileSync(pkgPath, zip);
+    const b64 = zip.toString('base64');
+
+    await page.goto(`${HHUB_BASE}/.review_tmp/parity-hhub.html`);
+    await page.waitFor('window.__ready === true', { timeout: 20000, what: 'HHub 静态宿主' });
+    await page.eval(`
+        const mod = await import('/static/js/social/preview/model3d/model_package.js');
+        const old = document.getElementById('pkgWrap');
+        if (old) old.remove();
+        const wrap = document.createElement('div');
+        wrap.id = 'pkgWrap';
+        document.body.appendChild(wrap);
+        const body = document.createElement('div');
+        const foot = document.createElement('div');
+        wrap.appendChild(body); wrap.appendChild(foot);
+        const bin = atob(${JSON.stringify(b64)});
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        await mod.open({ name: ${JSON.stringify(zipName)}, size: arr.length, blob: new Blob([arr], { type: 'application/zip' }) }, body, foot);
+        return true;
+    `);
+    await page.waitFor("document.querySelector('#pkgWrap .fp-model3d-stats') && !/正在解析/.test(document.querySelector('#pkgWrap .fp-model3d-stats').textContent||'')",
+        { timeout: 30000, what: 'HHub ZIP 整包 3D' });
+    const hm = await page.eval(`
+        const q = s => document.querySelector('#pkgWrap ' + s);
+        const cv = q('.fp-model3d-canvas') || q('canvas');
+        return { stats: q('.fp-model3d-stats') ? q('.fp-model3d-stats').textContent.trim() : '', canvas: cv ? { w: cv.width, h: cv.height } : null };
+    `);
+
+    await page.goto(`${PREVIEW_BASE}/.parity-fixtures/package.html?url=${encodeURIComponent('/.parity-fixtures/' + zipName)}`);
+    await page.waitFor('window.__ready === true || (window.__err||[]).length > 0', { timeout: 30000, what: 'hhub-preview 整包页' });
+    const bootErr = await page.eval('return window.__err || [];');
+    if (bootErr.length) {
+        console.error('  ❌ hhub-preview 整包页失败：' + bootErr.slice(0, 2).join(' | '));
+        fail++;
+        return;
+    }
+    await page.waitFor("document.querySelector('#viewer .hpv-3d-meta') && !/正在解析/.test(document.querySelector('#viewer .hpv-3d-meta').textContent||'')",
+        { timeout: 30000, what: 'hhub-preview ZIP 整包 3D' });
+    const pm = await page.eval(`
+        const v = document.getElementById('viewer');
+        const q = s => v.querySelector(s);
+        const cv = q('.hpv-3d-canvas') || v.querySelector('canvas');
+        return { stats: q('.hpv-3d-meta') ? q('.hpv-3d-meta').textContent.trim() : '', canvas: cv ? { w: cv.width, h: cv.height } : null };
+    `);
+    ok(meshOf(hm.stats) > 0 && meshOf(hm.stats) === meshOf(pm.stats),
+        `ZIP 整包 ${label} 网格数一致（HHub ${meshOf(hm.stats)} / lib ${meshOf(pm.stats)}；${hm.stats}）`);
+    ok(triOf(hm.stats) > 0 && triOf(hm.stats) === triOf(pm.stats),
+        `ZIP 整包 ${label} 三角形数一致（HHub ${triOf(hm.stats)} / lib ${triOf(pm.stats)}）`);
+    ok(hm.canvas && pm.canvas, `ZIP 整包 ${label} 两侧都有 canvas`);
+    await page.screenshot(`${REPO}/.review_tmp/parity-${label}-package.png`);
+}
+
+await runPackageCase('gltf', 'package-gltf.zip.b64', 'package-gltf.zip');
+await runPackageCase('obj', 'package-obj.zip.b64', 'package-obj.zip');
+await runPackageCase('dae', 'package-dae.zip.b64', 'package-dae.zip');
+await runPackageCase('3ds', 'package-3ds.zip.b64', 'package-3ds.zip');
 
 console.log(`\n结果: ${pass} 通过 / ${fail} 失败`);
 // 必须**等** close 完成再 exit：否则 SIGTERM 刚发出进程就没了，Chrome 会留在后台。

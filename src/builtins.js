@@ -25,6 +25,7 @@ import { db } from './viewers/db.js';
 import { sheet } from './viewers/sheet.js';
 import { pdf } from './viewers/pdf.js';
 import { model3d } from './viewers/model3d.js';
+import { model_package } from './viewers/model_package.js';
 import { mobi } from './viewers/mobi.js';
 import { epub } from './viewers/epub.js';
 
@@ -54,7 +55,8 @@ builtin('db', db);
 builtin('sheet', sheet);
 builtin('pdf', pdf);
 builtin('model', model3d);
+builtin('model_package', model_package);
 builtin('mobi', mobi);
 builtin('epub', epub);
 
-export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar, notebook, musicxml, fb2, ofd, archive, font, comic, raster, db, sheet, pdf, model3d, mobi, epub };
+export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar, notebook, musicxml, fb2, ofd, archive, font, comic, raster, db, sheet, pdf, model3d, model_package, mobi, epub };
