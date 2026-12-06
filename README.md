@@ -11,13 +11,13 @@
 目标不是再写一个“全能查看器”，而是把 **文件分类 → 模块分发 → 安全边界** 做成可独立
 复用、可逐格式迁移的薄核心。
 
-## 现在能做什么（v0.5）
+## 现在能做什么（v1.1）
 
 - **分类**：170 个代码扩展名、49 个特殊文件名（`.env`、`Makefile`、`CMakeLists.txt`…）；
   图片/音视频/压缩包/PDF/Markdown/JSON/XML/HTML/字幕的 kind 识别；
-- **内置模块**：`text`、`code`、`image`、`json`（可折叠树）、`xml`（DOM 树）、`hex`、
+- **内置模块（30 个）**：`text`、`code`、`image`、`json`（可折叠树）、`xml`（DOM 树）、`hex`、
   `audio`/`video`（原生控件）、`html`（无脚本 sandbox）、`markdown`（宿主渲染器入口）、
-  `subtitle`（ASS/SSA/LRC/SRT/VTT 时间轴）、`geojson`（Canvas 地图，拖拽/缩放/JSON 切换）、`calendar`（ICS/VCF 日程/联系人卡片）、`notebook`（Jupyter 单元格/输出，不执行代码）、`musicxml`（声部/小节/音符结构）、`fb2`（FictionBook 2 阅读器）、`ofd`（OFD 版式，页面/文本/路径/图片）、`archive`（宿主 adapter 的归档列表/嵌套预览）、`font`（TTF/OTF/WOFF 元数据 + 样张）、`comic`（CBZ 漫画阅读）、`raster`（ICNS / TIFF）、`db`（SQLite，只读查询）、`sheet`（xlsx/xls/ods/csv/tsv）、`pdf`（PDF.js 页面/文本层）、`model`（GLB/GLTF/STL/OBJ/PLY/FBX/3MF 3D）、`mobi`（MOBI 6 / KF8，固定布局缩放/双页）、`epub`（EPUB 2/3 章节 + 固定布局缩放 + CFI 进度）、`mhtml`（MIME 归档）、`webarchive`（Safari binary/XML plist，CSS/图片/字体内联 + 子框架）；
+  `subtitle`（ASS/SSA/LRC/SRT/VTT 时间轴）、`geojson`（Canvas 地图，拖拽/缩放/JSON 切换）、`calendar`（ICS/VCF 日程/联系人卡片）、`notebook`（Jupyter 单元格/输出，不执行代码）、`musicxml`（声部/小节/音符结构）、`fb2`（FictionBook 2 阅读器）、`ofd`（OFD 版式，页面/文本/路径/图片）、`archive`（宿主 adapter 的归档列表/嵌套预览）、`font`（TTF/OTF/WOFF 元数据 + 样张）、`comic`（CBZ 漫画阅读）、`raster`（ICNS / TIFF）、`db`（SQLite，只读查询）、`sheet`（xlsx/xls/ods/csv/tsv）、`pdf`（PDF.js 页面/文本层）、`model`（GLB/GLTF/STL/OBJ/PLY/FBX/3MF 3D）、`mobi`（MOBI 6 / KF8，固定布局缩放/双页、进度、区域放大）、`epub`（EPUB 2/3 章节 + 目录 + 固定布局缩放 + CFI 进度 + SMIL 媒体叠加）、`mhtml`（MIME 归档）、`webarchive`（Safari binary/XML plist，CSS/图片/字体内联 + 子框架）；
 - **扩展点**：`opts.highlight(text, ext)` 接代码高亮；`opts.renderMarkdown(text, ctx)` 接 Markdown 渲染器；
 - **注册表**：`register(kind, module)` 可替换/新增格式；未注册的文本类格式自动退化为纯文本；
 - **安全默认**：只读 `Blob`，不 fetch、不 eval、不把文件内容当 `innerHTML`，
@@ -27,7 +27,8 @@
   表格使用可选 vendor `SheetJS`（Apache-2.0），PDF 使用可选 vendor `PDF.js`（Apache-2.0），
   都只在对应格式打开时懒加载；其余零依赖。
 
-尚未内置（可注册/宿主提供）：Office/HEIC 后端转换、完整 Markdown 解析器本体、PDF Snake 游戏层。
+尚未内置（可注册/宿主提供）：Office/HEIC 后端转换、完整 Markdown 解析器本体、PDF Snake 游戏层、
+EPUB page-spread 双页（当前只在 HHub 宿主实现）。
 迁移路线见 [docs/roadmap.md](docs/roadmap.md)，HHub parity 矩阵见 [docs/parity.md](docs/parity.md)。
 本地有 HHub 源码时：`HHUB_ROOT=/path/to/HHub npm run parity`（当前 45/45），
 `npm run parity:browser`（当前 79/79）。

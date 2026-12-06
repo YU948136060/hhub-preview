@@ -23,8 +23,10 @@ HHUB_ROOT=/home/heavenly-hound/HHub npm run release:check
 - 要求 HHub 源码存在（`HHUB_ROOT`，默认仓库上一级）；
 - 要求 git 工作区干净；
 - 跑 `npm test`；
-- 跑 `npm run parity`（实时 HHub 对比，当前 26/26）；
+- 跑 `npm run parity`（实时 HHub 对比，当前 45/45；浏览器层 79/79 另跑 `npm run parity:browser`）；
 - 检查 `vx.y.z` tag 不存在。
+
+当前最近发布：**v1.1.0（2026-12-06）**。
 
 任一步失败即停止，不生成 tag。
 

@@ -36,9 +36,9 @@
 |---|---|---|
 | `pdf` | PDF.js | ✅ 2026-12-05：vendor PDF.js 4.10.38（Apache-2.0）懒加载 |
 | `sheet` | SheetJS CE | ✅ 2026-12-05：vendor SheetJS（Apache-2.0）懒加载 |
-| `model3d` | Three.js | ✅ 2026-12-05：GLB/GLTF/STL/OBJ；PLY/FBX 仍待 |
+| `model3d` | Three.js | ✅ 2026-12-06：GLB/GLTF/STL/OBJ/PLY/FBX/3MF；3D 整包 GLTF/OBJ/DAE/3DS |
 | `ebook` | JSZip + 自研解析 | 纯 JS 模块 |
-| `mobi` | 自研 | ✅ 2026-12-05：MOBI 6/KF8 章节、目录、图片/字体 data:；固定布局缩放待 |
+| `mobi` | 自研 | ✅ 2026-12-06：MOBI 6/KF8 章节、目录、图片/字体 data:；固定布局缩放/双页、进度、区域放大 |
 | `raster` | UTIF / 自研 | ✅ 2026-12-05：ICNS 纯解析 + TIFF 懒加载 vendor UTIF（MIT） |
 | `font` | 自研 | ✅ 2026-12-05：TTF/OTF/WOFF 元数据 + FontFace 样张；woff2 只识别容器 |
 | `db` | sql.js wasm | ✅ 2026-12-05：vendor sql.js（MIT）懒加载，只读表/BLOB/SQL |
@@ -65,21 +65,27 @@
 - 上传/下载管理；
 - 把 HHub 的全部业务代码搬进本仓库。
 
-## 当前状态（v1.0.2，2026-12-06）
+## 当前状态（v1.1.0，2026-12-06）
 
-- `npm test` **89/0**，parity **45/45**（纯解析器）+ **79/79**（浏览器层），运行时 adapter **7/0**；
-- 30 个内置 viewer；HHub 仍是完整实现的事实来源；
-- 已知未迁移：Markdown 解析器本体（宿主注入）、PDF Snake（宿主游戏层）。
-  EPUB 固定布局/CFI、媒体叠加、3D 整包、MOBI 进度/放大、MHTML、WebArchive 已迁移。
+- 已发布 **v1.1.0**：`npm test` **89/0**，parity **45/45**（纯解析器）+
+  **79/79**（浏览器层），HHub 运行时 adapter **7/0**；
+- **30 个内置 viewer**；HHub 仍是完整实现的事实来源；
+- 已知未迁移：Markdown 解析器本体（宿主注入）、PDF Snake（宿主游戏层）、
+  EPUB page-spread 双页（只在 HHub）。EPUB 固定布局/CFI、媒体叠加、目录下拉、
+  3D 单文件/整包、MOBI 进度/放大、MHTML、WebArchive 已迁移。
 
-## v1.1 计划（2026-12-06）
+## v1.1（2026-12-06，已发布）
 
-不急着发版；纯解析器 parity 已 **45/45**，浏览器层基线 **79/79**（EPUB/EPUB 固定布局/PDF/MOBI、单文件 3D、ZIP 整包、7z/RAR adapter、PDF 注释层、MOBI 进度/放大、EPUB 媒体叠加、MHTML、WebArchive），下一步补齐剩余浏览器层能力，并让 `release:check` 强制实时 parity：
-
-1. ✅ EPUB 基线已过（章节/标题/iframe/媒体叠加 SMIL/固定布局 600×800 缩放/CFI 进度）；
-2. ✅ 3D 单文件 + ZIP 整包 + 7z/RAR adapter 基线已过（GLTF/OBJ/DAE/3DS 外部贴图）；
-3. ✅ PDF 基线已过（页数/canvas/文本层/AnnotationLayer/AcroForm）；Snake 是宿主游戏层；
-4. ✅ MOBI 基线已过（节数/标题/iframe/进度恢复/区域放大）；
+1. ✅ EPUB 基线（章节/标题/iframe/媒体叠加 SMIL/固定布局 600×800 缩放/CFI 进度）；
+2. ✅ 3D 单文件 + ZIP 整包 + 7z/RAR adapter（GLTF/OBJ/DAE/3DS 外部贴图）；
+3. ✅ PDF 基线（页数/canvas/文本层/AnnotationLayer/AcroForm）；Snake 是宿主游戏层；
+4. ✅ MOBI 基线（节数/标题/iframe/进度恢复/区域放大）；
 5. ✅ MHTML：MIME + Content-Location 资源内联；
 6. ✅ WebArchive：binary/XML plist + CSS/图片/字体内联 + 子框架；
-7. 每个新 parity 用例必须能在行为改动时**真的变红**（不允许 skip 当通过）。
+7. ✅ 每个新 parity 用例都能在行为改动时**真的变红**（不允许 skip 当通过）。
+
+## v1.2 计划（未排期）
+
+- Markdown 解析器本体：独立 wasm/纯 JS 可选 peer，不再要求宿主注入；
+- EPUB page-spread 双页迁移（HHub 已先落地，本库仍单页）；
+- 继续补浏览器层 parity（EPUB 书签/完整 CFI 范围、Office/HEIC 仍属宿主）。

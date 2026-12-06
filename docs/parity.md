@@ -23,10 +23,10 @@
 | db | `db` | ✅ | sql.js 只读 |
 | sheet | `sheet` | ✅ | SheetJS |
 | pdf | `pdf` | ✅ | PDF.js Canvas + 文本层 |
-| 3D | `model` | ✅ | GLB/自包含 GLTF/STL/OBJ；PLY/FBX/3MF 待 |
-| MOBI | `mobi` | 🟡 | KF8 章节/目录/固定布局缩放+双页；进度/区域放大待 |
+| 3D | `model` | ✅ | GLB/自包含 GLTF/STL/OBJ/PLY/FBX/3MF；3D 整包 GLTF/OBJ/DAE/3DS |
+| MOBI | `mobi` | ✅ | KF8 章节/目录/固定布局缩放+双页；进度/区域放大 |
 | WebArchive | `webarchive` | ✅ | binary/XML plist；CSS/图片/字体内联；子框架展开 |
-| EPUB | `epub` | ✅ | 章节/图片/媒体叠加（SMIL）/固定布局精确缩放/CFI 进度 |
+| EPUB | `epub` | ✅ | 章节/目录下拉/图片/媒体叠加（SMIL）/固定布局精确缩放/CFI 进度；page-spread 仍只在 HHub |
 | Office | — | ⛔ | 依赖后端 LibreOffice，属于宿主 |
 | HTML 沙箱 | — | ⛔ | HHub 的 `/html` 是宿主能力，不属于本库 |
 | `/html` 能力桥 | — | ⛔ | 聊天/权限/通道，属于 HHub |
@@ -90,6 +90,6 @@ HHUB_ROOT=/path/to/HHub npm run parity
 ## parity 测试缺口
 
 - 纯解析器已 45/45；**浏览器层**已 79/79（单文件 3D、ZIP 整包、7z/RAR adapter、PDF 注释层、MOBI 进度/放大、EPUB 固定布局/媒体叠加、MHTML、WebArchive 已对齐）；
-  PDF Snake 是宿主游戏层；
+  PDF Snake 是宿主游戏层；EPUB page-spread 双页只在 HHub；
 - Markdown 的 wasm 解析器仍由宿主注入（不是本库模块）；
 - 迁移每个格式时，先在 HHub 固定夹具与期望，再在本库加对应测试。

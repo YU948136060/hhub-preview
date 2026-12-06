@@ -1,16 +1,24 @@
 # Changelog
 
-## Unreleased — 2026-12-06
+## 1.1.0 — 2026-12-06
 
-- 新增 `webarchive`：Safari `.webarchive`（binary plist + XML plist）
-  - 主资源/子资源归一化；CSS、图片、字体按 URL 内联成 data:
-  - 子框架 `WebSubframeArchives` 递归展开（最多 2 层）
-  - HTML 在无脚本 sandbox 中渲染；脚本/iframe/object/svg/on*/危险协议移除；
-    远程背景与 `javascript:` 链接拦截
-  - 测试 **87/0**；纯解析器 parity **45/45**；浏览器层 parity **75/75**
-  - 夹具：`test/fixtures/webarchive/{sample,sample-xml}.webarchive`
-- 分类新增 `webarchive`；内置模块 30 个。
-- EPUB 固定布局与 CFI：`rendition:layout`/`page-spread`/viewport 解析，600×800 等页面等比缩放；`epubcfi` 生成/解析/本机进度恢复；测试 **89/0**、浏览器 parity **79/79**。
+- **3D**：新增 PLY / FBX / 3MF loader；ZIP 整包外部资源（GLTF+bin/贴图、
+  OBJ+MTL/贴图、DAE/3DS+贴图）；7z/RAR 由宿主 archive adapter 提供。
+- **PDF**：AnnotationLayer（AcroForm 文本/复选框/Choice、Link）叠加在 Canvas/TextLayer 上；
+  表单只在本页内存，不写回文件。
+- **MOBI/KF8**：阅读进度保存/恢复；区域放大；固定布局缩放/双页继续可用。
+- **EPUB**：媒体叠加（SMIL）播放与逐句高亮；固定布局 600×800 等比缩放；
+  CFI 子集生成/解析/本机进度恢复；目录下拉（章节 title）。
+- **MHTML**：multipart/related + Content-Location/CID 内嵌图，无脚本 sandbox。
+- **WebArchive**：Safari binary/XML plist；CSS/图片/字体内联、子框架展开、
+  远程背景与 `javascript:` 拦截，无脚本 sandbox。
+- 分类/注册表新增上述 kind；内置 viewer **30 个**。
+- 测试 **89/0**；纯解析器 parity **45/45**；浏览器层 parity **79/79**；
+  HHub 运行时 adapter **7/0**。
+
+边界：Markdown 解析器仍由宿主注入；PDF Snake 是 HHub 宿主游戏层；
+EPUB page-spread 双页暂只在 HHub；Office/HEIC 等后端转换不在本库。
+
 
 ## 1.0.2 — 2026-12-05
 
