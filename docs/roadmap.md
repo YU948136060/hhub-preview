@@ -67,7 +67,7 @@
 
 ## 当前状态（v1.0.2，2026-12-06）
 
-- `npm test` **70/0**，parity **43/43**（纯解析器）+ **34/34**（浏览器层），运行时 adapter **7/0**；
+- `npm test` **82/0**，parity **43/43**（纯解析器）+ **55/55**（浏览器层），运行时 adapter **7/0**；
 - 27 个内置 viewer；HHub 仍是完整实现的事实来源；
 - 已知未迁移：Markdown 解析器本体（宿主注入）、EPUB 媒体叠加/CFI/固定布局缩放、
   3D 的 PLY/FBX/3MF/外部整包、PDF AnnotationLayer/Snake、MOBI 进度/区域放大、MHTML。
