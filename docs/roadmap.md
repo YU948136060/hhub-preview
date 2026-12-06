@@ -74,11 +74,11 @@
 
 ## v1.1 计划（2026-12-06）
 
-不急着发版；纯解析器 parity 已 **43/43**，下一步补**浏览器层** parity，并让 `release:check` 强制实时 parity：
+不急着发版；纯解析器 parity 已 **43/43**，浏览器层基线 **13/13**（EPUB/PDF/MOBI/GLB），下一步补齐剩余浏览器层能力，并让 `release:check` 强制实时 parity：
 
-1. EPUB：媒体叠加（SMIL）、固定布局缩放、CFI/目录；
-2. 3D：PLY/FBX/3MF、外部贴图整包（GLTF/OBJ/FBX）；
-3. PDF：AnnotationLayer、Snake（与 HHub 行为对齐）；
-4. MOBI：进度恢复、区域放大；
+1. 🟡 EPUB 基线已过（章节/标题/iframe）；媒体叠加（SMIL）、固定布局缩放、CFI/目录待补；
+2. 🟡 3D 基线已过（GLB 网格/三角形/canvas）；PLY/FBX/3MF、外部贴图整包待补；
+3. 🟡 PDF 基线已过（页数/canvas/文本层）；AnnotationLayer、Snake 待补；
+4. 🟡 MOBI 基线已过（节数/标题/iframe）；进度恢复、区域放大待补；
 5. MHTML：MIME + Content-Location 资源内联；
 6. 每个新 parity 用例必须能在行为改动时**真的变红**（不允许 skip 当通过）。

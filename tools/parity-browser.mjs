@@ -1,0 +1,287 @@
+// tools/parity-browser.mjs — HHub ↔ hhub-preview 的**浏览器层** parity
+//
+// 纯解析器 parity 在 tools/parity-hhub.mjs；这里验证“同一夹具在真浏览器里
+// 渲染出的事实一致”（章节数/页数/网格三角形/文字层），不是逐像素比 DOM。
+//
+// 前置：HHUB_ROOT 指向 HHub；本机有 Chrome（HHUB_ROOT/tools/browser/driver.mjs）。
+// 跑法：HHUB_ROOT=/path/to/HHub npm run parity:browser
+//
+// 防假通过：
+//   · 任一侧选择器不存在/结果为空 → 失败；
+//   · 两侧数字必须相等且 > 0；
+//   · 没有浏览器时 exit 3（明确 skip），不伪装成通过。
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, mkdirSync, rmSync, writeFileSync, copyFileSync, statSync } from 'node:fs';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+
+const REPO = path.resolve(fileURLToPath(new URL('..', import.meta.url)));
+const HHUB = process.env.HHUB_ROOT || path.resolve(REPO, '..');
+const HHUB_PORT = Number(process.env.PARITY_HHUB_PORT || 9410);
+const PREVIEW_PORT = Number(process.env.PARITY_PREVIEW_PORT || 9411);
+const HHUB_BASE = `http://127.0.0.1:${HHUB_PORT}`;
+const PREVIEW_BASE = `http://127.0.0.1:${PREVIEW_PORT}`;
+
+if (!existsSync(path.join(HHUB, 'static/js/social/file_preview.js'))) {
+    console.error('❌ 找不到 HHub（HHUB_ROOT=' + HHUB + '）');
+    process.exit(2);
+}
+
+const { launch, findChrome } = await import(pathToFileURL(path.join(HHUB, 'tools/browser/driver.mjs')).href);
+if (!findChrome(HHUB)) {
+    console.log('⚠️ 没装浏览器，浏览器层 parity 跳过（exit 3，不算通过）');
+    process.exit(3);
+}
+
+const MIME = {
+    '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+    '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+    '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml',
+    '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif',
+    '.webp': 'image/webp', '.avif': 'image/avif', '.pdf': 'application/pdf',
+    '.epub': 'application/epub+zip', '.mobi': 'application/octet-stream',
+    '.azw3': 'application/octet-stream', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json',
+    '.ttf': 'font/ttf', '.otf': 'font/otf', '.woff': 'font/woff', '.woff2': 'font/woff2',
+    '.bin': 'application/octet-stream', '.zip': 'application/zip',
+};
+
+function staticServer(root, port) {
+    return new Promise((resolve, reject) => {
+        const srv = createServer((req, res) => {
+            let rel;
+            try { rel = decodeURIComponent((req.url || '/').split('?')[0]); } catch { rel = '/'; }
+            if (rel === '/') rel = '/index.html';
+            const target = path.normalize(path.join(root, rel));
+            if (!(target === root || target.startsWith(root + path.sep))) {
+                res.writeHead(403); res.end('forbidden'); return;
+            }
+            let file = target;
+            try {
+                if (!existsSync(file)) { res.writeHead(404); res.end('not found'); return; }
+                if (statSync(file).isDirectory()) file = path.join(file, 'index.html');
+            } catch { /* fallthrough */ }
+            try {
+                const data = readFileSync(file);
+                res.writeHead(200, {
+                    'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream',
+                    'Cache-Control': 'no-store',
+                });
+                res.end(data);
+            } catch {
+                res.writeHead(404); res.end('not found');
+            }
+        });
+        srv.on('error', reject);
+        srv.listen(port, '127.0.0.1', () => resolve(srv));
+    });
+}
+
+// HHub 的静态宿主页：只加载生产 file_preview.js，不 boot 整个聊天页。
+// 预览器在聊天页就是这么用的；静态页避免依赖 PG/Redis。
+const HOST_PAGE = path.join(HHUB, '.review_tmp', 'parity-hhub.html');
+mkdirSync(path.dirname(HOST_PAGE), { recursive: true });
+writeFileSync(HOST_PAGE, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/social.css">
+<link rel="stylesheet" href="/static/css/ds-icons.css">
+<link rel="stylesheet" href="/static/css/pages/js-ui.css">
+<link rel="stylesheet" href="/static/css/pages/preview/preview_players.css">
+</head><body><div id="parityHost" style="padding:16px"></div>
+<script type="module">
+window.__err = [];
+window.addEventListener('error', e => window.__err.push(String(e.message)));
+window.addEventListener('unhandledrejection', e => window.__err.push('unhandled: ' + (e.reason && e.reason.message || e.reason)));
+try {
+  await import('/static/js/social/file_preview.js');
+  await import('/static/js/social/preview/ebook.js');
+  await import('/static/js/social/preview/pdf/pdf.js');
+  await import('/static/js/social/preview/model3d/model3d.js');
+  window.__ready = true;
+} catch (e) {
+  window.__err.push(String(e && e.stack || e));
+}
+</script></body></html>`, 'utf8');
+
+// hhub-preview demo 只接受同源 ?url=；PDF 夹具复制到本仓库临时目录。
+const PDF_DST = path.join(REPO, '.parity-fixtures', 'sample.pdf');
+mkdirSync(path.dirname(PDF_DST), { recursive: true });
+copyFileSync(path.join(HHUB, 'tests/fixtures/pdf/sample-pdf.bin'), PDF_DST);
+
+let hhubSrv, previewSrv, page;
+let pass = 0, fail = 0;
+const ok = (c, m) => { if (c) { pass++; console.log('  ✅ ' + m); } else { fail++; console.log('  ❌ ' + m); } };
+
+function cleanup() {
+    try { page?.close(); } catch {}
+    try { hhubSrv?.close(); } catch {}
+    try { previewSrv?.close(); } catch {}
+    try { rmSync(HOST_PAGE, { force: true }); } catch {}
+    try { rmSync(path.join(REPO, '.parity-fixtures'), { recursive: true, force: true }); } catch {}
+}
+process.on('exit', cleanup);
+process.on('SIGINT', () => { cleanup(); process.exit(130); });
+process.on('uncaughtException', async (e) => {
+    console.error('❌ parity-browser 异常：' + (e && e.stack || e));
+    try { await page?.close(); } catch {}
+    page = null;
+    try { hhubSrv?.close(); } catch {}
+    try { previewSrv?.close(); } catch {}
+    try { rmSync(HOST_PAGE, { force: true }); } catch {}
+    try { rmSync(path.join(REPO, '.parity-fixtures'), { recursive: true, force: true }); } catch {}
+    process.exit(1);
+});
+
+hhubSrv = await staticServer(HHUB, HHUB_PORT);
+previewSrv = await staticServer(REPO, PREVIEW_PORT);
+
+page = await launch({ root: HHUB, headless: true });
+await page.init();
+
+// ── 夹具与选择器 ────────────────────────────────────────────────────────
+const CASES = [
+    {
+        id: 'epub', name: 'full-capability.epub',
+        hhubFile: 'tests/fixtures/ebooks/full-capability.epub',
+        previewUrl: '/test/fixtures/ebooks/full-capability.epub',
+        hhubWait: "document.querySelector('.fp-ebook-title') && /\\d+\\s*\\/\\s*\\d+/.test((document.querySelector('.fp-ebook-pos')||{}).textContent||'')",
+        previewWait: "document.querySelector('#viewer .hpv-epub-title') && document.querySelector('#viewer .hpv-epub-frame')",
+        kind: 'epub',
+    },
+    {
+        id: 'pdf', name: 'sample.pdf',
+        hhubFile: 'tests/fixtures/pdf/sample-pdf.bin',
+        previewUrl: '/.parity-fixtures/sample.pdf',
+        hhubWait: "document.querySelector('.fp-pdf-canvas') && /\\d+/.test((document.querySelector('.fp-pdf-total')||{}).textContent||'')",
+        previewWait: "document.querySelector('#viewer .hpv-pdf-canvas') && /\\d+/.test((document.querySelector('#viewer .hpv-pdf-total')||{}).textContent||'')",
+        kind: 'pdf',
+    },
+    {
+        id: 'mobi', name: 'sample-huff.mobi',
+        hhubFile: 'tests/fixtures/ebooks/sample-huff.mobi',
+        previewUrl: '/test/fixtures/ebooks/sample-huff.mobi',
+        hhubWait: "document.querySelector('.fp-ebook-title') && /\\d+\\s*\\/\\s*\\d+/.test((document.querySelector('.fp-ebook-pos')||{}).textContent||'')",
+        previewWait: "document.querySelector('#viewer .hpv-mobi-title') && document.querySelector('#viewer .hpv-mobi-frame')",
+        kind: 'mobi',
+    },
+    {
+        id: 'model3d', name: 'sample.glb',
+        hhubFile: 'tests/fixtures/model3d/sample.glb',
+        previewUrl: '/test/fixtures/model3d/sample.glb',
+        hhubWait: "document.querySelector('.fp-model3d-stats') && !/正在解析/.test(document.querySelector('.fp-model3d-stats').textContent||'')",
+        previewWait: "document.querySelector('#viewer .hpv-3d-meta') && !/正在解析/.test(document.querySelector('#viewer .hpv-3d-meta').textContent||'')",
+        kind: '3d',
+    },
+];
+
+function totalOf(pos) {
+    const m = /(\d+)\s*\/\s*(\d+)/.exec(String(pos || ''));
+    return m ? Number(m[2]) : 0;
+}
+function pdfTotal(s) {
+    const m = /(\d+)/.exec(String(s || ''));
+    return m ? Number(m[1]) : 0;
+}
+function meshOf(s) {
+    const m = /(\d+)\s*网格/.exec(String(s || ''));
+    return m ? Number(m[1]) : 0;
+}
+function triOf(s) {
+    const m = /(\d+)\s*三角形/.exec(String(s || ''));
+    return m ? Number(m[1]) : 0;
+}
+
+console.log('══ 浏览器层 parity（HHub ' + HHUB_BASE + ' ↔ hhub-preview ' + PREVIEW_BASE + '）══');
+await page.goto(`${HHUB_BASE}/.review_tmp/parity-hhub.html`);
+await page.waitFor('window.__ready === true || (window.__err || []).length > 0', { timeout: 20000, what: 'HHub 预览入口' });
+const bootErr = await page.eval('return window.__err || [];');
+if (bootErr.length) {
+    console.error('❌ HHub 静态宿主加载失败：' + bootErr.slice(0, 2).join(' | '));
+    process.exit(1);
+}
+ok(true, 'HHub 生产 file_preview.js 在静态宿主加载');
+
+for (const c of CASES) {
+    console.log('\n── ' + c.id + '（' + c.name + '）──');
+    const buf = readFileSync(path.join(HHUB, c.hhubFile));
+    const b64 = buf.toString('base64');
+
+    // 每个 case 都回到 HHub 静态宿主（上一轮最后停在 hhub-preview demo）
+    await page.goto(`${HHUB_BASE}/.review_tmp/parity-hhub.html`);
+    await page.waitFor('window.__ready === true', { timeout: 20000, what: 'HHub 静态宿主' });
+
+    // HHub：构造和真实文件消息一样的 rec，走 HHubPreview.open
+    await page.eval(`
+        try { window.HHubPreview.close(); } catch (e) {}
+        const bin = atob(${JSON.stringify(b64)});
+        const arr = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        window.HHubPreview.open({ name: ${JSON.stringify(c.name)}, size: arr.length, blob: new Blob([arr]) });
+        return true;
+    `);
+    await page.waitFor(c.hhubWait, { timeout: 30000, what: 'HHub ' + c.id });
+    const hm = await page.eval(`
+        const q = s => document.querySelector(s);
+        const txt = s => (q(s) ? q(s).textContent : '').trim();
+        const ifr = q('.fp-ebook-frame') || q('iframe');
+        const cv = q('.fp-pdf-canvas') || q('.fp-model3d-canvas') || q('canvas');
+        return {
+            title: txt('.fp-ebook-title') || txt('.fp-model3d-title'),
+            pos: txt('.fp-ebook-pos'),
+            total: txt('.fp-pdf-total'),
+            pdfText: q('.fp-pdf-text') ? (q('.fp-pdf-text').innerText || '').length : 0,
+            stats: txt('.fp-model3d-stats'),
+            srcdoc: ifr ? (ifr.srcdoc || '').length : 0,
+            canvas: cv ? { w: cv.width, h: cv.height } : null,
+        };
+    `);
+
+    // hhub-preview：直接走公开 demo 的 ?url= 入口
+    await page.goto(`${PREVIEW_BASE}/demo/?url=${encodeURIComponent(c.previewUrl)}`);
+    await page.waitFor(c.previewWait, { timeout: 30000, what: 'hhub-preview ' + c.id });
+    const pm = await page.eval(`
+        const v = document.getElementById('viewer');
+        const q = s => v.querySelector(s);
+        const txt = s => (q(s) ? q(s).textContent : '').trim();
+        const ifr = q('.hpv-epub-frame') || q('.hpv-mobi-frame') || q('iframe');
+        const cv = q('.hpv-pdf-canvas') || q('.hpv-3d-canvas') || q('canvas');
+        return {
+            title: txt('.hpv-epub-title') || txt('.hpv-mobi-title') || txt('.hpv-3d-head'),
+            pos: txt('.hpv-epub-pos') || txt('.hpv-mobi-pos'),
+            total: txt('.hpv-pdf-total'),
+            pdfText: q('.hpv-pdf-text') ? (q('.hpv-pdf-text').innerText || '').length : 0,
+            stats: txt('.hpv-3d-meta'),
+            srcdoc: ifr ? (ifr.srcdoc || '').length : 0,
+            canvas: cv ? { w: cv.width, h: cv.height } : null,
+        };
+    `);
+
+    if (c.kind === 'epub' || c.kind === 'mobi') {
+        const hn = totalOf(hm.pos), pn = totalOf(pm.pos);
+        ok(hn > 0 && hn === pn, `${c.id} 章节/节数一致（HHub ${hn} / lib ${pn}）`);
+        ok(!!hm.title && !!pm.title, `${c.id} 两侧都有标题（HHub="${hm.title}" / lib="${pm.title}"）`);
+        ok(hm.srcdoc > 100 && pm.srcdoc > 100, `${c.id} 两侧章节 iframe 都有内容（${hm.srcdoc} / ${pm.srcdoc} 字节）`);
+    } else if (c.kind === 'pdf') {
+        const hn = pdfTotal(hm.total), pn = pdfTotal(pm.total);
+        ok(hn > 0 && hn === pn, `pdf 页数一致（HHub ${hn} / lib ${pn}）`);
+        ok(hm.canvas && pm.canvas, 'pdf 两侧都有 canvas');
+        ok(hm.pdfText > 0 && pm.pdfText > 0, `pdf 两侧文本层非空（${hm.pdfText} / ${pm.pdfText} 字符）`);
+    } else if (c.kind === '3d') {
+        ok(meshOf(hm.stats) > 0 && meshOf(hm.stats) === meshOf(pm.stats),
+            `3D 网格数一致（HHub ${meshOf(hm.stats)} / lib ${meshOf(pm.stats)}；${hm.stats}）`);
+        ok(triOf(hm.stats) > 0 && triOf(hm.stats) === triOf(pm.stats),
+            `3D 三角形数一致（HHub ${triOf(hm.stats)} / lib ${triOf(pm.stats)}）`);
+        ok(hm.canvas && pm.canvas, '3D 两侧都有 canvas');
+    }
+    await page.screenshot(`${REPO}/.review_tmp/parity-${c.id}.png`);
+}
+
+console.log(`\n结果: ${pass} 通过 / ${fail} 失败`);
+// 必须**等** close 完成再 exit：否则 SIGTERM 刚发出进程就没了，Chrome 会留在后台。
+try { await page.close(); } catch {}
+page = null;
+try { hhubSrv?.close(); } catch {}
+try { previewSrv?.close(); } catch {}
+try { rmSync(HOST_PAGE, { force: true }); } catch {}
+try { rmSync(path.join(REPO, '.parity-fixtures'), { recursive: true, force: true }); } catch {}
+process.exit(fail ? 1 : 0);

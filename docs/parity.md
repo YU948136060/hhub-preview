@@ -62,6 +62,24 @@ HHUB_ROOT=/path/to/HHub npm run parity
 - 脚本内置 self-check：故意制造 mismatch / undefined，必须被计为失败，否则 harness 自身 exit 1；
 - 不依赖 DOM；`release:check` 会强制实时 parity。
 
+## 浏览器层 parity（2026-12-06）
+
+纯解析器不覆盖 DOM/Canvas/iframe。新增 `npm run parity:browser`：
+
+- 同一夹具分别在 **HHub 生产预览入口** 与 **hhub-preview demo** 中渲染；
+- 比较“渲染事实”，不是逐像素：EPUB 章节数/标题/章节 iframe；PDF 页数/canvas/文本层；
+  MOBI 节数/标题/章节 iframe；3D GLB 网格数/三角形数/canvas；
+- 当前 **13/13**（启动 1 + EPUB 3 + PDF 3 + MOBI 3 + 3D 3）。
+
+防假通过：
+
+- 任一侧选择器不存在、数字为 0、两侧数字不等 → 失败；
+- 没有 Chrome 时 exit 3（明确跳过），不伪装通过；
+- 已做变异验证：把 lib 的 EPUB 章节数改少 1，parity 立刻 `12/1`；
+- 运行结束 `await page.close()`，不把 headless Chrome 留在后台。
+
+用法：`HHUB_ROOT=/path/to/HHub npm run parity:browser`。
+
 ## parity 测试缺口
 
 - 纯解析器已 43/43；**浏览器层**仍缺：EPUB 媒体叠加/固定布局、3D PLY/FBX/3MF/外部整包、

@@ -36,7 +36,8 @@
     "test": "node --test test/*.test.mjs",
     "parity": "node tools/parity-hhub.mjs",
     "release:check": "node tools/release-check.mjs",
-    "demo": "python3 -m http.server 8080"
+    "demo": "python3 -m http.server 8080",
+    "parity:browser": "node tools/parity-browser.mjs"
   },
   "keywords": [
     "preview",
