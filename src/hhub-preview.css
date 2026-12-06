@@ -281,6 +281,18 @@
 .hpv-pdf-canvas { display: block; }
 .hpv-pdf-text { position: absolute; inset: 0; overflow: hidden; opacity: 1; line-height: 1; }
 .hpv-pdf-text span { position: absolute; color: transparent; white-space: pre; cursor: text; transform-origin: 0 0; }
+.hpv-pdf-annotations { position: absolute; inset: 0; z-index: 2; pointer-events: none; transform-origin: 0 0; }
+.hpv-pdf-annotations section { position: absolute; pointer-events: auto; box-sizing: border-box; transform-origin: 0 0; }
+.hpv-pdf-annotations .linkAnnotation > a { position: absolute; inset: 0; font-size: 1em; }
+.hpv-pdf-annotations a:hover { background: rgba(255, 209, 102, .30); }
+.hpv-pdf-annotations .textWidgetAnnotation input,
+.hpv-pdf-annotations .textWidgetAnnotation textarea,
+.hpv-pdf-annotations .choiceWidgetAnnotation select,
+.hpv-pdf-annotations .buttonWidgetAnnotation input { width: 100%; height: 100%; box-sizing: border-box; border: 1px solid #7aa7d9; border-radius: 2px; background: rgba(255,255,255,.95); color: #111; font: 9px sans-serif; margin: 0; padding: 0 2px; vertical-align: top; }
+.hpv-pdf-annotations input:focus, .hpv-pdf-annotations textarea:focus, .hpv-pdf-annotations select:focus { outline: 2px solid var(--hpv-accent); outline-offset: 0; background: #fff; }
+.hpv-pdf-annotations input[type="checkbox"] { accent-color: #1a5a96; }
+.hpv-pdf-annotations a { display: block; width: 100%; height: 100%; }
+.hpv-pdf-annotations .textWidgetAnnotation textarea { resize: none; }
 
 .hpv-3d { display: flex; flex-direction: column; gap: 8px; }
 .hpv-3d-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; }

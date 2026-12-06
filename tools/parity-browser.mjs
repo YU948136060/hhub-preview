@@ -169,6 +169,8 @@ try {
 const PDF_DST = path.join(REPO, '.parity-fixtures', 'sample.pdf');
 mkdirSync(path.dirname(PDF_DST), { recursive: true });
 copyFileSync(path.join(HHUB, 'tests/fixtures/pdf/sample-pdf.bin'), PDF_DST);
+copyFileSync(path.join(HHUB, 'tests/fixtures/pdf/forms-annotations.bin'),
+    path.join(REPO, '.parity-fixtures', 'forms-annotations.pdf'));
 
 // hhub-preview 侧整包入口：宿主明确知道这是 3D 整包，用 opts.kind 覆盖 .zip 的 archive 分类。
 // ZIP 直接读；7z/RAR 走宿主 archive adapter（本工具用 /__pkg/* 调系统 7z/rar）。
@@ -271,6 +273,14 @@ const CASES = [
         kind: 'pdf',
     },
     {
+        id: 'pdf-annotations', name: 'forms-annotations.pdf',
+        hhubFile: 'tests/fixtures/pdf/forms-annotations.bin',
+        previewUrl: '/.parity-fixtures/forms-annotations.pdf',
+        hhubWait: "document.querySelector('.fp-pdf-canvas') && /\\d+/.test((document.querySelector('.fp-pdf-total')||{}).textContent||'')",
+        previewWait: "document.querySelector('#viewer .hpv-pdf-canvas') && /\\d+/.test((document.querySelector('#viewer .hpv-pdf-total')||{}).textContent||'')",
+        kind: 'pdf-annotations',
+    },
+    {
         id: 'mobi', name: 'sample-huff.mobi',
         hhubFile: 'tests/fixtures/ebooks/sample-huff.mobi',
         previewUrl: '/test/fixtures/ebooks/sample-huff.mobi',
@@ -358,6 +368,14 @@ for (const c of CASES) {
         return true;
     `);
     await page.waitFor(c.hhubWait, { timeout: 30000, what: 'HHub ' + c.id });
+    if (c.kind === 'pdf-annotations') {
+        await page.eval(`
+            const b = Array.from(document.querySelectorAll('.fp-pdf-bar .fp-btn')).find(x => x.textContent.trim() === '下一页');
+            if (b) b.click();
+            return !!b;
+        `);
+        await page.waitFor("document.querySelector('.fp-pdf-annotations section')", { timeout: 30000, what: 'HHub PDF 注释层（第 2 页）' });
+    }
     const hm = await page.eval(`
         const q = s => document.querySelector(s);
         const txt = s => (q(s) ? q(s).textContent : '').trim();
@@ -368,6 +386,8 @@ for (const c of CASES) {
             pos: txt('.fp-ebook-pos'),
             total: txt('.fp-pdf-total'),
             pdfText: q('.fp-pdf-text') ? (q('.fp-pdf-text').innerText || '').length : 0,
+            annot: document.querySelectorAll('.fp-pdf-annotations section').length,
+            forms: document.querySelectorAll('.fp-pdf-annotations input, .fp-pdf-annotations textarea, .fp-pdf-annotations select, .fp-pdf-annotations button').length,
             stats: txt('.fp-model3d-stats'),
             srcdoc: ifr ? (ifr.srcdoc || '').length : 0,
             canvas: cv ? { w: cv.width, h: cv.height } : null,
@@ -377,6 +397,29 @@ for (const c of CASES) {
     // hhub-preview：直接走公开 demo 的 ?url= 入口
     await page.goto(`${PREVIEW_BASE}/demo/?url=${encodeURIComponent(c.previewUrl)}`);
     await page.waitFor(c.previewWait, { timeout: 30000, what: 'hhub-preview ' + c.id });
+    if (c.kind === 'pdf-annotations') {
+        await page.eval(`
+            const b = Array.from(document.querySelectorAll('#viewer .hpv-pdf-bar .hpv-btn')).find(x => x.textContent.trim() === '下一页');
+            if (b) b.click();
+            return !!b;
+        `);
+        try {
+            await page.waitFor("document.querySelector('#viewer .hpv-pdf-annotations section')", { timeout: 30000, what: 'hhub-preview PDF 注释层（第 2 页）' });
+        } catch (e) {
+            const dbg = await page.eval(`
+                const v = document.getElementById('viewer');
+                return {
+                    total: (v.querySelector('.hpv-pdf-total')||{}).textContent || '',
+                    page: (v.querySelector('.hpv-pdf-page')||{}).value || '',
+                    buttons: Array.from(v.querySelectorAll('.hpv-pdf-bar .hpv-btn')).map(b => b.textContent.trim()),
+                    html: v.innerHTML.slice(0, 900),
+                    err: window.__err || [],
+                };
+            `);
+            console.error('  DEBUG annotation:', JSON.stringify(dbg));
+            throw e;
+        }
+    }
     const pm = await page.eval(`
         const v = document.getElementById('viewer');
         const q = s => v.querySelector(s);
@@ -388,6 +431,8 @@ for (const c of CASES) {
             pos: txt('.hpv-epub-pos') || txt('.hpv-mobi-pos'),
             total: txt('.hpv-pdf-total'),
             pdfText: q('.hpv-pdf-text') ? (q('.hpv-pdf-text').innerText || '').length : 0,
+            annot: v.querySelectorAll('.hpv-pdf-annotations section').length,
+            forms: v.querySelectorAll('.hpv-pdf-annotations input, .hpv-pdf-annotations textarea, .hpv-pdf-annotations select, .hpv-pdf-annotations button').length,
             stats: txt('.hpv-3d-meta'),
             srcdoc: ifr ? (ifr.srcdoc || '').length : 0,
             canvas: cv ? { w: cv.width, h: cv.height } : null,
@@ -404,6 +449,12 @@ for (const c of CASES) {
         ok(hn > 0 && hn === pn, `pdf 页数一致（HHub ${hn} / lib ${pn}）`);
         ok(hm.canvas && pm.canvas, 'pdf 两侧都有 canvas');
         ok(hm.pdfText > 0 && pm.pdfText > 0, `pdf 两侧文本层非空（${hm.pdfText} / ${pm.pdfText} 字符）`);
+    } else if (c.kind === 'pdf-annotations') {
+        const hn = pdfTotal(hm.total), pn = pdfTotal(pm.total);
+        ok(hn > 0 && hn === pn, `pdf-annotations 页数一致（HHub ${hn} / lib ${pn}）`);
+        ok(hm.annot > 0 && hm.annot === pm.annot, `pdf-annotations 注释元素一致（HHub ${hm.annot} / lib ${pm.annot}）`);
+        ok(hm.forms > 0 && hm.forms === pm.forms, `pdf-annotations 表单控件一致（HHub ${hm.forms} / lib ${pm.forms}）`);
+        ok(hm.canvas && pm.canvas, 'pdf-annotations 两侧都有 canvas');
     } else if (c.kind === '3d') {
         ok(meshOf(hm.stats) > 0 && meshOf(hm.stats) === meshOf(pm.stats),
             `3D 网格数一致（HHub ${meshOf(hm.stats)} / lib ${meshOf(pm.stats)}；${hm.stats}）`);

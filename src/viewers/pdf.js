@@ -17,6 +17,23 @@ function loadPdfjs() {
     return _pdfjsP;
 }
 
+function makeLinkService() {
+    return {
+        getDestinationHash: function () { return '#'; },
+        getAnchorUrl: function () { return '#'; },
+        addLinkAttributes: function (link, url, newWindow) {
+            if (typeof url !== 'string' || !/^(https?:|mailto:)/i.test(url)) return;
+            link.href = url;
+            link.rel = 'noopener noreferrer';
+            if (newWindow) link.target = '_blank';
+        },
+        goToDestination: function () {},
+        executeNamedAction: function () {},
+        executeSetOCGState: function () {},
+        eventBus: null,
+    };
+}
+
 export const pdf = {
     async render(ctx) {
         if (!ctx.rec.blob) throw new Error('缺少文件内容（rec.blob）');
@@ -90,7 +107,12 @@ export const pdf = {
             c2d.fillStyle = '#fff';
             c2d.fillRect(0, 0, canvas.width, canvas.height);
             task = page.render({ canvasContext: c2d, viewport: rv });
-            await task.promise;
+            try {
+                await task.promise;
+            } catch (e) {
+                if (e && e.name === 'RenderingCancelledException') return;
+                throw e;
+            }
             if (destroyed) return;
             task = null;
             try {
@@ -101,6 +123,23 @@ export const pdf = {
                     await layer.render();
                 }
             } catch (e) { /* 文本层失败保留 Canvas */ }
+            // 注释层：链接 / AcroForm。表单修改只存在 PDF.js 内存里，不写回文件。
+            try {
+                const oldAnnot = pageBox.querySelector('.hpv-pdf-annotations');
+                if (oldAnnot) oldAnnot.remove();
+                const annotations = await page.getAnnotations({ intent: 'display' });
+                const annotDiv = el('div', 'annotationLayer hpv-pdf-annotations');
+                pageBox.appendChild(annotDiv);
+                if (typeof pdfjs.AnnotationLayer === 'function' && annotations.length) {
+                    const layer = new pdfjs.AnnotationLayer({ div: annotDiv, page, viewport: view });
+                    await layer.render({
+                        annotations,
+                        linkService: makeLinkService(),
+                        renderForms: true,
+                        imageResourcesPath: '',
+                    });
+                }
+            } catch (e) { /* 注释层失败不影响页面 */ }
             ctx.setFoot('PDF · 第 ' + pageNo + ' / ' + total + ' 页 · ' + zoomPercent(scale)
                 + ' · ' + formatBytes(ctx.rec.blob.size));
         }
