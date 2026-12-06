@@ -159,6 +159,7 @@ try {
   await import('/static/js/social/preview/pdf/pdf.js');
   await import('/static/js/social/preview/model3d/model3d.js');
   await import('/static/js/social/preview/model3d/model_package.js');
+  await import('/static/js/social/preview/mhtml/mhtml.js');
   window.__ready = true;
 } catch (e) {
   window.__err.push(String(e && e.stack || e));
@@ -227,6 +228,8 @@ copyFileSync(path.join(HHUB, 'tests/fixtures/ebooks/sample-kf8-spread.azw3'),
     path.join(REPO, '.parity-fixtures', 'sample-kf8-spread.azw3'));
 copyFileSync(path.join(HHUB, 'tests/fixtures/ebooks/sample-huff.mobi'),
     path.join(REPO, '.parity-fixtures', 'sample-huff.mobi'));
+copyFileSync(path.join(HHUB, 'tests/fixtures/mhtml/sample.mhtml'),
+    path.join(REPO, '.parity-fixtures', 'sample.mhtml'));
 
 const MOBI_HTML = path.join(REPO, '.parity-fixtures', 'mobi.html');
 writeFileSync(MOBI_HTML, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
@@ -295,6 +298,14 @@ const CASES = [
         hhubWait: "document.querySelector('.fp-ebook-frame') && /\\/\\s*\\d+/.test((document.querySelector('.fp-ebook-pos')||{}).textContent||'')",
         previewWait: "document.querySelector('#viewer .hpv-epub-title') && /\\/\\s*\\d+/.test((document.querySelector('#viewer .hpv-epub-pos')||{}).textContent||'')",
         kind: 'epub-media',
+    },
+    {
+        id: 'mhtml', name: 'sample.mhtml',
+        hhubFile: 'tests/fixtures/mhtml/sample.mhtml',
+        previewUrl: '/.parity-fixtures/sample.mhtml',
+        hhubWait: "(() => { const f = document.querySelector('.fp-mhtml-frame'); const d = f && f.contentDocument; return !!(d && d.body && d.body.innerText.indexOf('MHTML 测试') >= 0); })()",
+        previewWait: "(() => { const f = document.querySelector('#viewer .hpv-mhtml-frame'); const d = f && f.contentDocument; return !!(d && d.body && d.body.innerText.indexOf('MHTML 测试') >= 0); })()",
+        kind: 'mhtml',
     },
     {
         id: 'pdf', name: 'sample.pdf',
@@ -437,6 +448,9 @@ for (const c of CASES) {
             audio: (q('.fp-ebook-audio') || {}).src || '',
             pairs: ifr && ifr.dataset ? ifr.dataset.moPairs : '',
             active: ifr && ifr.contentDocument ? ifr.contentDocument.querySelectorAll('.epub-mo-active').length : 0,
+            mhtmlText: (() => { const f = q('.fp-mhtml-frame'); const d = f ? f.contentDocument : null; return d && d.body ? d.body.innerText.slice(0, 300) : ''; })(),
+            mhtmlScripts: (() => { const f = q('.fp-mhtml-frame'); const d = f ? f.contentDocument : null; return d ? d.querySelectorAll('script').length : -1; })(),
+            mhtmlImg: (() => { const f = q('.fp-mhtml-frame'); const d = f ? f.contentDocument : null; const i = d && d.querySelector('img'); return i ? i.src.slice(0, 20) : ''; })(),
         };
     `);
 
@@ -508,10 +522,20 @@ for (const c of CASES) {
             audio: (q('.hpv-epub-audio') || {}).src || '',
             pairs: ifr && ifr.dataset ? ifr.dataset.moPairs : '',
             active: ifr && ifr.contentDocument ? ifr.contentDocument.querySelectorAll('.epub-mo-active').length : 0,
+            mhtmlText: (() => { const f = q('.hpv-mhtml-frame'); const d = f ? f.contentDocument : null; return d && d.body ? d.body.innerText.slice(0, 300) : ''; })(),
+            mhtmlScripts: (() => { const f = q('.hpv-mhtml-frame'); const d = f ? f.contentDocument : null; return d ? d.querySelectorAll('script').length : -1; })(),
+            mhtmlImg: (() => { const f = q('.hpv-mhtml-frame'); const d = f ? f.contentDocument : null; const i = d && d.querySelector('img'); return i ? i.src.slice(0, 20) : ''; })(),
         };
     `);
 
-    if (c.kind === 'epub-media') {
+    if (c.kind === 'mhtml') {
+        ok(/MHTML 测试/.test(hm.mhtmlText) && /MHTML 测试/.test(pm.mhtmlText),
+            `mhtml 正文一致（HHub="${hm.mhtmlText.slice(0, 30)}" / lib="${pm.mhtmlText.slice(0, 30)}"）`);
+        ok(hm.mhtmlScripts === 0 && pm.mhtmlScripts === 0,
+            `mhtml 两侧 script 都被移除（HHub ${hm.mhtmlScripts} / lib ${pm.mhtmlScripts}）`);
+        ok(/^data:image\//.test(hm.mhtmlImg) && /^data:image\//.test(pm.mhtmlImg),
+            `mhtml 内嵌图都转成 data:（${hm.mhtmlImg} / ${pm.mhtmlImg}）`);
+    } else if (c.kind === 'epub-media') {
         ok(hm.pairs === '3' && pm.pairs === '3', `epub-media SMIL 段数一致（HHub ${hm.pairs} / lib ${pm.pairs}）`);
         ok(!hm.moHidden && !pm.moHidden, 'epub-media 两侧播放按钮都可见');
         ok(/^blob:/.test(hm.audio) && /^blob:/.test(pm.audio), `epub-media 两侧音频都映射到 blob（${hm.audio.slice(0, 5)} / ${pm.audio.slice(0, 5)}）`);

@@ -1,0 +1,24 @@
+From: <Saved by HHub>
+Subject: MHTML 测试
+MIME-Version: 1.0
+Content-Type: multipart/related; type="text/html"; boundary="----=_NextPart_000_0000"
+
+------=_NextPart_000_0000
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+Content-Location: https://example.com/page.html
+
+<!doctype html><html><head><meta charset=3D"utf-8"><title>MHTML =E6=B5=8B=
+=E8=AF=95</title><style>body{font-family:sans-serif} h1{color:#b33}</style>=
+</head><body><h1>MHTML =E6=B5=8B=E8=AF=95</h1><p>=E6=AD=A3=E6=96=87 <b>=E5=
+=8A=A0=E7=B2=97</b> =E4=B8=8E=E4=B8=AD=E6=96=87=E3=80=82</p><img src=3D"htt=
+ps://example.com/logo.png" alt=3D"logo"><script>alert('xss')</script></body=
+></html>
+------=_NextPart_000_0000
+Content-Type: image/png
+Content-Transfer-Encoding: base64
+Content-Location: https://example.com/logo.png
+Content-ID: <logo>
+
+iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAgElEQVR4nO3asQ3CMBBA0ThiBIZhHEbLOBmGwiPQRbQoxZOl/6pzd1/Xesw5t5XteoG7CtAev4/P+6X2+MvzOK95+QsUoBWgFaAVoBWgFaAVoBWgFaAVoBWgFaAVoBWgFaAVoBWgFaAVoBWgFaAVoBWgFaAVoBWgFaCN/k5jBWhfXWEJIWGqpIwAAAAASUVORK5CYII=
+------=_NextPart_000_0000--
