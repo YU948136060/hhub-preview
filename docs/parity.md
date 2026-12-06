@@ -25,7 +25,7 @@
 | pdf | `pdf` | ✅ | PDF.js Canvas + 文本层 |
 | 3D | `model` | ✅ | GLB/自包含 GLTF/STL/OBJ；PLY/FBX/3MF 待 |
 | MOBI | `mobi` | 🟡 | KF8 章节/目录/固定布局缩放+双页；进度/区域放大待 |
-| EPUB | `epub` | 🟡 | 章节/图片；媒体叠加/CFI/固定布局缩放待 |
+| EPUB | `epub` | 🟡 | 章节/图片/媒体叠加（SMIL）✅；固定布局按回流显示（不做精确缩放）；CFI 未做 |
 | Office | — | ⛔ | 依赖后端 LibreOffice，属于宿主 |
 | HTML 沙箱 | — | ⛔ | HHub 的 `/html` 是宿主能力，不属于本库 |
 | `/html` 能力桥 | — | ⛔ | 聊天/权限/通道，属于 HHub |
@@ -68,10 +68,11 @@ HHUB_ROOT=/path/to/HHub npm run parity
 
 - 同一夹具分别在 **HHub 生产预览入口** 与 **hhub-preview demo** 中渲染；
 - 比较“渲染事实”，不是逐像素：EPUB 章节数/标题/章节 iframe；PDF 页数/canvas/文本层；
-  MOBI 节数/标题/章节 iframe；3D（GLB/PLY/FBX/3MF）网格数/三角形数/canvas；
+  MOBI 节数/标题/章节 iframe；EPUB 媒体叠加段数/播放按钮/音频 blob/同步高亮；
+  3D（GLB/PLY/FBX/3MF）网格数/三角形数/canvas；
   ZIP 3D 整包（GLTF+bin+tex / OBJ+MTL+tex / DAE+tex / 3DS+tex）；
   PDF 注释层/AcroForm（注释元素与表单控件数）；MOBI 进度保存/恢复、区域放大。
-- 当前 **48/48**（启动 1 + EPUB 3 + PDF 3 + PDF 注释 4 + MOBI 3 + MOBI 进度/放大 4 + 单文件 3D 4×3=12 + ZIP 整包 4×3=12 + 7z/RAR adapter 2×3=6）。
+- 当前 **52/52**（启动 1 + EPUB 3 + EPUB 媒体叠加 4 + PDF 3 + PDF 注释 4 + MOBI 3 + MOBI 进度/放大 4 + 单文件 3D 4×3=12 + ZIP 整包 4×3=12 + 7z/RAR adapter 2×3=6）。
 
 防假通过：
 
@@ -85,7 +86,7 @@ HHUB_ROOT=/path/to/HHub npm run parity
 
 ## parity 测试缺口
 
-- 纯解析器已 43/43；**浏览器层**已 48/48（单文件 3D、ZIP 整包、7z/RAR adapter、PDF 注释层、MOBI 进度/区域放大已对齐）；
-  仍缺：EPUB 媒体叠加/固定布局、MHTML；PDF Snake 是 HHub 宿主游戏层，不属于本库；
+- 纯解析器已 43/43；**浏览器层**已 52/52（单文件 3D、ZIP 整包、7z/RAR adapter、PDF 注释层、MOBI 进度/放大、EPUB 媒体叠加已对齐）；
+  仍缺：MHTML；EPUB 固定布局为回流显示（HHub 也未做精确缩放）、CFI 未做；PDF Snake 是宿主游戏层；
 - Markdown 的 wasm 解析器仍由宿主注入（不是本库模块）；
 - 迁移每个格式时，先在 HHub 固定夹具与期望，再在本库加对应测试。

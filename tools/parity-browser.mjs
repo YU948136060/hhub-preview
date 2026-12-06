@@ -275,7 +275,7 @@ process.on('uncaughtException', async (e) => {
 hhubSrv = await staticServer(HHUB, HHUB_PORT);
 previewSrv = await staticServer(REPO, PREVIEW_PORT, { pkgDir: path.join(REPO, '.parity-fixtures') });
 
-page = await launch({ root: HHUB, headless: true });
+page = await launch({ root: HHUB, headless: true, args: ['--autoplay-policy=no-user-gesture-required'] });
 await page.init();
 
 // ── 夹具与选择器 ────────────────────────────────────────────────────────
@@ -287,6 +287,14 @@ const CASES = [
         hhubWait: "document.querySelector('.fp-ebook-title') && /\\d+\\s*\\/\\s*\\d+/.test((document.querySelector('.fp-ebook-pos')||{}).textContent||'') && ((document.querySelector('.fp-ebook-frame')||{}).srcdoc||'').length > 100",
         previewWait: "document.querySelector('#viewer .hpv-epub-title') && ((document.querySelector('#viewer .hpv-epub-frame')||{}).srcdoc||'').length > 100",
         kind: 'epub',
+    },
+    {
+        id: 'epub-media', name: 'full-capability.epub',
+        hhubFile: 'tests/fixtures/ebooks/full-capability.epub',
+        previewUrl: '/test/fixtures/ebooks/full-capability.epub',
+        hhubWait: "document.querySelector('.fp-ebook-frame') && /\\/\\s*\\d+/.test((document.querySelector('.fp-ebook-pos')||{}).textContent||'')",
+        previewWait: "document.querySelector('#viewer .hpv-epub-title') && /\\/\\s*\\d+/.test((document.querySelector('#viewer .hpv-epub-pos')||{}).textContent||'')",
+        kind: 'epub-media',
     },
     {
         id: 'pdf', name: 'sample.pdf',
@@ -400,6 +408,15 @@ for (const c of CASES) {
         `);
         await page.waitFor("document.querySelector('.fp-pdf-annotations section')", { timeout: 30000, what: 'HHub PDF 注释层（第 2 页）' });
     }
+    if (c.kind === 'epub-media') {
+        await page.eval(`
+            const next = Array.from(document.querySelectorAll('.fp-ebook-bar .fp-ebook-btn')).find(b => b.textContent.trim() === '下一章');
+            for (let i = 0; i < 3; i++) { next.click(); await new Promise(r => setTimeout(r, 350)); }
+            return true;
+        `);
+        await page.waitFor("document.querySelector('.fp-ebook-frame') && document.querySelector('.fp-ebook-frame').dataset.moPairs === '3'",
+            { timeout: 30000, what: 'HHub EPUB 媒体叠加（第 4 章）' });
+    }
     const hm = await page.eval(`
         const q = s => document.querySelector(s);
         const txt = s => (q(s) ? q(s).textContent : '').trim();
@@ -415,12 +432,38 @@ for (const c of CASES) {
             stats: txt('.fp-model3d-stats'),
             srcdoc: ifr ? (ifr.srcdoc || '').length : 0,
             canvas: cv ? { w: cv.width, h: cv.height } : null,
+            moHidden: !q('.fp-ebook-mo-btn') || !!q('.fp-ebook-mo-btn').hidden,
+            moText: txt('.fp-ebook-mo-btn'),
+            audio: (q('.fp-ebook-audio') || {}).src || '',
+            pairs: ifr && ifr.dataset ? ifr.dataset.moPairs : '',
+            active: ifr && ifr.contentDocument ? ifr.contentDocument.querySelectorAll('.epub-mo-active').length : 0,
         };
     `);
+
+    let hhubActive = 0;
+    if (c.kind === 'epub-media') {
+        hhubActive = await page.eval(`
+            document.querySelector('.fp-ebook-mo-btn').click();
+            await new Promise(r => setTimeout(r, 900));
+            const f = document.querySelector('.fp-ebook-frame');
+            const d = f ? f.contentDocument : null;
+            return d ? d.querySelectorAll('.epub-mo-active').length : 0;
+        `);
+    }
 
     // hhub-preview：直接走公开 demo 的 ?url= 入口
     await page.goto(`${PREVIEW_BASE}/demo/?url=${encodeURIComponent(c.previewUrl)}`);
     await page.waitFor(c.previewWait, { timeout: 30000, what: 'hhub-preview ' + c.id });
+    if (c.kind === 'epub-media') {
+        await page.eval(`
+            const sel = document.querySelector('#viewer .hpv-epub-select');
+            sel.value = '3';
+            sel.dispatchEvent(new Event('change', { bubbles: true }));
+            return true;
+        `);
+        await page.waitFor("document.querySelector('#viewer .hpv-epub-frame') && document.querySelector('#viewer .hpv-epub-frame').dataset.moPairs === '3'",
+            { timeout: 30000, what: 'hhub-preview EPUB 媒体叠加（第 4 章）' });
+    }
     if (c.kind === 'pdf-annotations') {
         await page.eval(`
             const b = Array.from(document.querySelectorAll('#viewer .hpv-pdf-bar .hpv-btn')).find(x => x.textContent.trim() === '下一页');
@@ -460,10 +503,30 @@ for (const c of CASES) {
             stats: txt('.hpv-3d-meta'),
             srcdoc: ifr ? (ifr.srcdoc || '').length : 0,
             canvas: cv ? { w: cv.width, h: cv.height } : null,
+            moHidden: !q('.hpv-epub-mo-btn') || !!q('.hpv-epub-mo-btn').hidden,
+            moText: txt('.hpv-epub-mo-btn'),
+            audio: (q('.hpv-epub-audio') || {}).src || '',
+            pairs: ifr && ifr.dataset ? ifr.dataset.moPairs : '',
+            active: ifr && ifr.contentDocument ? ifr.contentDocument.querySelectorAll('.epub-mo-active').length : 0,
         };
     `);
 
-    if (c.kind === 'epub' || c.kind === 'mobi') {
+    if (c.kind === 'epub-media') {
+        ok(hm.pairs === '3' && pm.pairs === '3', `epub-media SMIL 段数一致（HHub ${hm.pairs} / lib ${pm.pairs}）`);
+        ok(!hm.moHidden && !pm.moHidden, 'epub-media 两侧播放按钮都可见');
+        ok(/^blob:/.test(hm.audio) && /^blob:/.test(pm.audio), `epub-media 两侧音频都映射到 blob（${hm.audio.slice(0, 5)} / ${pm.audio.slice(0, 5)}）`);
+        let libActive = 0;
+        if (!pm.moHidden) {
+            libActive = await page.eval(`
+                document.querySelector('.hpv-epub-mo-btn').click();
+                await new Promise(r => setTimeout(r, 900));
+                const f = document.querySelector('#viewer .hpv-epub-frame');
+                const d = f ? f.contentDocument : null;
+                return d ? d.querySelectorAll('.epub-mo-active').length : 0;
+            `);
+        }
+        ok(hhubActive > 0 && libActive > 0, `epub-media 播放后都出现同步高亮（HHub ${hhubActive} / lib ${libActive}）`);
+    } else if (c.kind === 'epub' || c.kind === 'mobi') {
         const hn = totalOf(hm.pos), pn = totalOf(pm.pos);
         ok(hn > 0 && hn === pn, `${c.id} 章节/节数一致（HHub ${hn} / lib ${pn}）`);
         ok(!!hm.title && !!pm.title, `${c.id} 两侧都有标题（HHub="${hm.title}" / lib="${pm.title}"）`);

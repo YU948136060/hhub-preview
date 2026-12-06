@@ -67,20 +67,24 @@ export async function parseEpub(zip) {
             href: attrOf(item, 'href'),
             type: attrOf(item, 'media-type'),
             properties: attrOf(item, 'properties'),
+            // EPUB 3：media-overlay 挂在 manifest item 上（不是 itemref）
+            overlay: attrOf(item, 'media-overlay'),
         };
     }
     const spineNode = childOf(opf, 'spine');
-    const spine = childrenOf(spineNode || {}, 'itemref').map(function (ref) {
+    const refs = childrenOf(spineNode || {}, 'itemref').map(function (ref) {
         return items[attrOf(ref, 'idref')];
     }).filter(function (i) { return i && /xhtml|html/i.test(i.type || ''); });
-    if (!spine.length) throw new Error('EPUB spine 里没有章节');
+    if (!refs.length) throw new Error('EPUB spine 里没有章节');
     const base = dirOf(opfPath);
-    const chapters = spine.map(function (it, i) {
+    const chapters = refs.map(function (it, i) {
+        const ov = it.overlay ? items[it.overlay] : null;
         return {
             index: i,
             id: it.id,
             href: it.href,
             path: join(base, it.href),
+            overlay: ov && ov.href ? join(base, ov.href) : '',
             title: it.href,
         };
     });
@@ -129,7 +133,8 @@ export async function inlineChapter(zip, chapter) {
         } catch (e) { doc = doc.split(task.token).join(''); }
     }
     const csp = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; media-src data:";
-    const css = 'body{font:16px/1.75 system-ui,"Noto Sans CJK SC",sans-serif;margin:0;padding:24px;color:#1a1a1a;background:#fff;max-width:820px;margin:auto}img{max-width:100%;height:auto}';
+    const css = 'body{font:16px/1.75 system-ui,"Noto Sans CJK SC",sans-serif;margin:0;padding:24px;color:#1a1a1a;background:#fff;max-width:820px;margin:auto}img{max-width:100%;height:auto}'
+        + '.epub-mo-active{background:rgba(255,205,60,.30);border-radius:3px;box-shadow:0 0 0 2px rgba(255,205,60,.30)}';
     return '<!doctype html><html><head><meta charset="utf-8">'
         + '<meta http-equiv="Content-Security-Policy" content="' + csp + '">'
         + '<style>' + css + '</style></head><body>' + doc + '</body></html>';
