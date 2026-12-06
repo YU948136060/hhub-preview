@@ -47,7 +47,7 @@ export function previewKind(name, fileType, size) {   // eslint-disable-line no-
     if (ext === 'cbz') return { kind: 'comic' };
     if (ARCHIVE.has(ext) || ft === 'archive') return { kind: 'archive' };
     if (SUBTITLE.has(ext)) return { kind: 'subtitle' };
-    if (ext === 'glb' || ext === 'gltf' || ext === 'stl' || ext === 'obj') return { kind: 'model' };
+    if (['glb', 'gltf', 'stl', 'obj', 'ply', 'fbx', '3mf'].includes(ext)) return { kind: 'model' };
     if (ext === 'mobi' || ext === 'azw' || ext === 'azw3' || ext === 'prc') return { kind: 'mobi' };
     if (ext === 'epub') return { kind: 'epub' };
     if (ext === 'pdf') return { kind: 'pdf' };
@@ -57,7 +57,7 @@ export function previewKind(name, fileType, size) {   // eslint-disable-line no-
     if (ext === 'ofd') return { kind: 'ofd' };
     if (ext === 'ttf' || ext === 'otf' || ext === 'woff' || ext === 'woff2') return { kind: 'font' };
     if (ext === 'tif' || ext === 'tiff' || ext === 'icns') return { kind: 'raster' };
-    if (ext === 'glb' || ext === 'gltf' || ext === 'stl' || ext === 'obj') return { kind: 'model' };
+    if (['glb', 'gltf', 'stl', 'obj', 'ply', 'fbx', '3mf'].includes(ext)) return { kind: 'model' };
     if (ext === 'mobi' || ext === 'azw' || ext === 'azw3' || ext === 'prc') return { kind: 'mobi' };
     if (ext === 'epub') return { kind: 'epub' };
     if (ext === 'pdf') return { kind: 'pdf' };

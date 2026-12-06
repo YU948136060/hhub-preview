@@ -2,11 +2,15 @@ import { el } from '../dom.js';
 import { formatBytes } from '../classify.js';
 
 const MAX_BYTES = 100 * 1024 * 1024;
+const EMPTY_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const THREE_URL = new URL('../vendor/three/three.module.js', import.meta.url).href;
 const ORBIT_URL = new URL('../vendor/three/OrbitControls.js', import.meta.url).href;
 const GLTF_URL = new URL('../vendor/three/GLTFLoader.js', import.meta.url).href;
 const STL_URL = new URL('../vendor/three/STLLoader.js', import.meta.url).href;
 const OBJ_URL = new URL('../vendor/three/OBJLoader.js', import.meta.url).href;
+const PLY_URL = new URL('../vendor/three/PLYLoader.js', import.meta.url).href;
+const FBX_URL = new URL('../vendor/three/FBXLoader.js', import.meta.url).href;
+const TMF_URL = new URL('../vendor/three/3MFLoader.js', import.meta.url).href;
 
 export function fitDistance(radius, fovDeg, aspect) {
     const r = Math.max(Number(radius) || 0, 0.001);
@@ -21,7 +25,7 @@ export const model3d = {
         if (!ctx.rec.blob) throw new Error('缺少文件内容（rec.blob）');
         if (ctx.rec.blob.size > MAX_BYTES) throw new Error('3D 文件超过 100MB，不预览');
         const ext = String(ctx.rec.name || '').toLowerCase().split('.').pop();
-        if (['glb', 'gltf', 'stl', 'obj'].indexOf(ext) < 0) throw new Error('暂不支持该 3D 格式：' + ext);
+        if (['glb', 'gltf', 'stl', 'obj', 'ply', 'fbx', '3mf'].indexOf(ext) < 0) throw new Error('暂不支持该 3D 格式：' + ext);
 
         const THREE = await import(THREE_URL);
         const { OrbitControls } = await import(ORBIT_URL);
@@ -56,6 +60,22 @@ export const model3d = {
                 const m = await import(STL_URL);
                 const geo = new m.STLLoader().parse(await ctx.rec.blob.arrayBuffer());
                 object = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x9dd7ff, metalness: 0.1, roughness: 0.6 }));
+            } else if (ext === 'ply') {
+                const m = await import(PLY_URL);
+                const geo = new m.PLYLoader().parse(await ctx.rec.blob.arrayBuffer());
+                geo.computeVertexNormals && geo.computeVertexNormals();
+                object = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x9dd7ff, metalness: 0.1, roughness: 0.6 }));
+            } else if (ext === 'fbx') {
+                const m = await import(FBX_URL);
+                const loader = new m.FBXLoader();
+                // 单文件 FBX 的外部贴图不在手边：禁止 loader 去猜相对路径/联网。
+                loader.manager.setURLModifier(function (url) {
+                    return /^(data|blob):/i.test(url) ? url : EMPTY_PNG;
+                });
+                object = loader.parse(await ctx.rec.blob.arrayBuffer(), '');
+            } else if (ext === '3mf') {
+                const m = await import(TMF_URL);
+                object = new m.ThreeMFLoader().parse(await ctx.rec.blob.arrayBuffer());
             } else {
                 const m = await import(OBJ_URL);
                 object = new m.OBJLoader().parse(await ctx.rec.blob.text());

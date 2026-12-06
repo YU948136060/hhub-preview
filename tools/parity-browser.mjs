@@ -172,6 +172,30 @@ const CASES = [
         previewWait: "document.querySelector('#viewer .hpv-3d-meta') && !/正在解析/.test(document.querySelector('#viewer .hpv-3d-meta').textContent||'')",
         kind: '3d',
     },
+    {
+        id: 'ply', name: 'cube.ply',
+        hhubFile: 'tests/fixtures/model3d/cube.ply',
+        previewUrl: '/test/fixtures/model3d/cube.ply',
+        hhubWait: "document.querySelector('.fp-model3d-stats') && !/正在解析/.test(document.querySelector('.fp-model3d-stats').textContent||'')",
+        previewWait: "document.querySelector('#viewer .hpv-3d-meta') && !/正在解析/.test(document.querySelector('#viewer .hpv-3d-meta').textContent||'')",
+        kind: '3d',
+    },
+    {
+        id: 'fbx', name: 'cube.fbx',
+        hhubFile: 'tests/fixtures/model3d/cube.fbx',
+        previewUrl: '/test/fixtures/model3d/cube.fbx',
+        hhubWait: "document.querySelector('.fp-model3d-stats') && !/正在解析/.test(document.querySelector('.fp-model3d-stats').textContent||'')",
+        previewWait: "document.querySelector('#viewer .hpv-3d-meta') && !/正在解析/.test(document.querySelector('#viewer .hpv-3d-meta').textContent||'')",
+        kind: '3d',
+    },
+    {
+        id: '3mf', name: 'sample.3mf',
+        hhubFile: 'tests/fixtures/model3d/sample.3mf',
+        previewUrl: '/test/fixtures/model3d/sample.3mf',
+        hhubWait: "document.querySelector('.fp-model3d-stats') && !/正在解析/.test(document.querySelector('.fp-model3d-stats').textContent||'')",
+        previewWait: "document.querySelector('#viewer .hpv-3d-meta') && !/正在解析/.test(document.querySelector('#viewer .hpv-3d-meta').textContent||'')",
+        kind: '3d',
+    },
 ];
 
 function totalOf(pos) {

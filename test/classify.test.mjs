@@ -23,6 +23,9 @@ test('图片/音视频/压缩包分类', () => {
     assert.equal(previewKind('a.pdf').kind, 'pdf');
     assert.equal(previewKind('a.glb').kind, 'model');
     assert.equal(previewKind('a.stl').kind, 'model');
+    assert.equal(previewKind('a.ply').kind, 'model');
+    assert.equal(previewKind('a.fbx').kind, 'model');
+    assert.equal(previewKind('a.3mf').kind, 'model');
     assert.equal(previewKind('a.mobi').kind, 'mobi');
     assert.equal(previewKind('a.azw3').kind, 'mobi');
     assert.equal(previewKind('a.epub').kind, 'epub');
@@ -47,6 +50,9 @@ test('文档/结构化/代码分类', () => {
     assert.equal(previewKind('a.pdf').kind, 'pdf');
     assert.equal(previewKind('a.glb').kind, 'model');
     assert.equal(previewKind('a.stl').kind, 'model');
+    assert.equal(previewKind('a.ply').kind, 'model');
+    assert.equal(previewKind('a.fbx').kind, 'model');
+    assert.equal(previewKind('a.3mf').kind, 'model');
     assert.equal(previewKind('a.mobi').kind, 'mobi');
     assert.equal(previewKind('a.azw3').kind, 'mobi');
     assert.equal(previewKind('a.epub').kind, 'epub');
