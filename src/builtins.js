@@ -27,6 +27,7 @@ import { pdf } from './viewers/pdf.js';
 import { model3d } from './viewers/model3d.js';
 import { model_package } from './viewers/model_package.js';
 import { mhtml } from './viewers/mhtml.js';
+import { webarchive } from './viewers/webarchive.js';
 import { mobi } from './viewers/mobi.js';
 import { epub } from './viewers/epub.js';
 
@@ -41,6 +42,7 @@ builtin('audio', audio);
 builtin('video', video);
 builtin('html', html);
 builtin('mhtml', mhtml);
+builtin('webarchive', webarchive);
 builtin('markdown', markdown);
 builtin('subtitle', subtitle);
 builtin('geojson', geojson);
@@ -61,4 +63,4 @@ builtin('model_package', model_package);
 builtin('mobi', mobi);
 builtin('epub', epub);
 
-export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar, notebook, musicxml, fb2, ofd, archive, font, comic, raster, db, sheet, pdf, model3d, model_package, mobi, epub, mhtml };
+export { text, code, image, json, xml, hex, audio, video, html, markdown, subtitle, geojson, calendar, notebook, musicxml, fb2, ofd, archive, font, comic, raster, db, sheet, pdf, model3d, model_package, mobi, epub, mhtml, webarchive };

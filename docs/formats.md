@@ -31,6 +31,8 @@
 | `model` | `viewers/model3d.js` | GLB/GLTF/STL/OBJ；Orbit 旋转/缩放/平移 | 100MB |
 | `mobi` | `viewers/mobi.js` | MOBI 6 / KF8：章节 HTML、固定布局缩放/双页 | 100MB |
 | `epub` | `viewers/epub.js` | EPUB 2/3：OPF/spine、章节 XHTML、图片内联 | 16MB/章 |
+| `mhtml` | `viewers/mhtml.js` | MIME multipart/related：HTML + Content-Location/CID 内嵌图；sandbox | 30MB |
+| `webarchive` | `viewers/webarchive.js` | Safari binary/XML plist：CSS/图片/字体内联、子框架、sandbox | 30MB |
 
 ## 有 kind、但模块未内置/可选
 
@@ -54,9 +56,10 @@
 | `model` | `.glb/.gltf/.stl/.obj` | 已注册；懒加载 vendor Three.js r160（MIT）；PLY/FBX/3MF 仍待 |
 | `mobi` | `.mobi/.azw/.azw3/.prc` | 已注册；KF8 章节/目录/图片/字体 data:；固定布局缩放未还原 |
 | `epub` | `.epub` | 已注册；CFI/媒体叠加/固定布局缩放未还原 |
-| `archive` | `.zip/.7z/.rar/.tar…` | 未注册；需宿主 adapter |
-| `html` | `.mhtml/.mht` | 只按 HTML 文本进 sandbox；**不支持 MHTML 解包** |
-| `model` 等 | `.glb/.gltf/.obj…` | 未分类；后续 registry 扩展 |
+| `archive` | `.zip/.7z/.rar/.tar…` | 已内置 `archive`；需宿主 adapter |
+| `html` | `.mhtml/.mht` | 已内置 `mhtml`：MIME 解包 + sandbox |
+| `model` 等 | `.glb/.gltf/.obj…` | 已内置 `model`；GLB/GLTF/STL/OBJ/PLY/FBX/3MF |
+| `webarchive` | `.webarchive` | 已内置；binary/XML plist + 子资源 + 子框架 |
 
 ## 分类规则
 

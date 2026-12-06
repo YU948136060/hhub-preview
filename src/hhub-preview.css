@@ -344,3 +344,9 @@
 .hpv-mhtml-title { font-size: 15px; }
 .hpv-mhtml-meta { color: var(--hpv-muted); font-size: 12px; }
 .hpv-mhtml-frame { display: block; width: 100%; height: 70vh; min-height: 320px; border: 1px solid var(--hpv-border); border-radius: 8px; background: #fff; }
+/* Safari .webarchive：资源内联后放进 sandbox iframe */
+.hpv-webarchive { display: flex; flex-direction: column; gap: 8px; }
+.hpv-webarchive-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.hpv-webarchive-title { font-size: 15px; }
+.hpv-webarchive-meta { color: var(--hpv-muted); font-size: 12px; }
+.hpv-webarchive-frame { display: block; width: 100%; height: 70vh; min-height: 320px; border: 1px solid var(--hpv-border); border-radius: 8px; background: #fff; }

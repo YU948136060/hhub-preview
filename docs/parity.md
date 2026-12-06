@@ -25,6 +25,7 @@
 | pdf | `pdf` | ✅ | PDF.js Canvas + 文本层 |
 | 3D | `model` | ✅ | GLB/自包含 GLTF/STL/OBJ；PLY/FBX/3MF 待 |
 | MOBI | `mobi` | 🟡 | KF8 章节/目录/固定布局缩放+双页；进度/区域放大待 |
+| WebArchive | `webarchive` | ✅ | binary/XML plist；CSS/图片/字体内联；子框架展开 |
 | EPUB | `epub` | 🟡 | 章节/图片/媒体叠加（SMIL）✅；固定布局按回流显示（不做精确缩放）；CFI 未做 |
 | Office | — | ⛔ | 依赖后端 LibreOffice，属于宿主 |
 | HTML 沙箱 | — | ⛔ | HHub 的 `/html` 是宿主能力，不属于本库 |
@@ -39,7 +40,7 @@ HHUB_ROOT=/path/to/HHub npm run parity
 ```
 
 `tools/parity-hhub.mjs` 直接 import 两边的纯解析器，对同一夹具做 deep-equal。
-当前 **43/43**（2026-12-06）：
+当前 **45/45**（2026-12-06）：
 
 - 字幕 5（SRT/VTT/ASS/LRC + ASS 覆盖标签边界）
 - ICS/VCF 3（含 VTODO）
@@ -53,6 +54,7 @@ HHUB_ROOT=/path/to/HHub npm run parity
 - Sheet 2（model + 合并/列宽边界）
 - DB 6（quote/readonly/cell + SQL/ident/cell 边界）
 - PDF 3（util + scale/page 边界 + zoom）
+- WebArchive 2（binary plist + XML plist，主资源/子资源/子框架）
 
 防“假通过”：
 
@@ -72,8 +74,8 @@ HHUB_ROOT=/path/to/HHub npm run parity
   3D（GLB/PLY/FBX/3MF）网格数/三角形数/canvas；
   ZIP 3D 整包（GLTF+bin+tex / OBJ+MTL+tex / DAE+tex / 3DS+tex）；
   PDF 注释层/AcroForm（注释元素与表单控件数）；MOBI 进度保存/恢复、区域放大；
-  MHTML 正文/脚本剥离/内嵌图 data:。
-- 当前 **55/55**（启动 1 + EPUB 3 + EPUB 媒体叠加 4 + PDF 3 + PDF 注释 4 + MOBI 3 + MOBI 进度/放大 4 + 单文件 3D 4×3=12 + ZIP 整包 4×3=12 + 7z/RAR adapter 2×3=6 + MHTML 3）。
+  MHTML 正文/脚本剥离/内嵌图 data:；WebArchive 正文/脚本剥离/图片与 CSS 背景 data:/外链 CSS/远程背景拦截/子框架。
+- 当前 **75/75**（启动 1 + EPUB 3 + EPUB 媒体叠加 4 + PDF 3 + PDF 注释 4 + MOBI 3 + MOBI 进度/放大 4 + 单文件 3D 4×3=12 + ZIP 整包 4×3=12 + 7z/RAR adapter 2×3=6 + MHTML 3 + WebArchive 2×10=20）。
 
 防假通过：
 
@@ -87,7 +89,7 @@ HHUB_ROOT=/path/to/HHub npm run parity
 
 ## parity 测试缺口
 
-- 纯解析器已 43/43；**浏览器层**已 55/55（单文件 3D、ZIP 整包、7z/RAR adapter、PDF 注释层、MOBI 进度/放大、EPUB 媒体叠加、MHTML 已对齐）；
+- 纯解析器已 45/45；**浏览器层**已 75/75（单文件 3D、ZIP 整包、7z/RAR adapter、PDF 注释层、MOBI 进度/放大、EPUB 媒体叠加、MHTML、WebArchive 已对齐）；
   EPUB 固定布局为回流显示（HHub 也未做精确缩放）、CFI 未做；PDF Snake 是宿主游戏层；
 - Markdown 的 wasm 解析器仍由宿主注入（不是本库模块）；
 - 迁移每个格式时，先在 HHub 固定夹具与期望，再在本库加对应测试。

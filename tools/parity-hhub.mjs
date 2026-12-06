@@ -317,7 +317,27 @@ console.log('HHub:', HHUB);
         [o.formatCell(null), o.formatCell(3), o.formatCell('x')]);
 }
 
-// 20. harness 自检：mismatch 必须被计为失败（防止 comparator 被改成恒真）
+// 20. WebArchive：binary/XML plist 的资源模型
+{
+    const h = await loadHHub('static/js/social/preview/webarchive/webarchive_data.js');
+    const o = await loadOurs('src/formats/webarchive.js');
+    const pick = (a) => ({
+        kind: a.kind, format: a.format,
+        main: { url: a.main.url, mimeType: a.main.mimeType, encoding: a.main.encoding, size: a.main.size, text: a.main.text },
+        subs: a.subresources.map(r => ({ url: r.url, mimeType: r.mimeType, encoding: r.encoding, size: r.size })),
+        frames: a.subframeArchives.map(f => f.main ? { url: f.main.url, size: f.main.size } : { error: f.error }),
+    });
+    for (const f of ['sample.webarchive', 'sample-xml.webarchive']) {
+        const bytes = readBin('tests/fixtures/webarchive/' + f);
+        const a = h.parseWebArchive(bytes), b = o.parseWebArchive(bytes);
+        await same('webarchive/' + f, pick(a), pick(b));
+        expect('webarchive/' + f + ' 主 HTML 非空', a.main.text.includes('WebArchive 测试') && b.main.text.includes('WebArchive 测试'),
+            'HHub=' + a.main.text.length + ' / lib=' + b.main.text.length);
+        expect('webarchive/' + f + ' PNG 字节', a.subresources[1].data[0] === 0x89 && b.subresources[1].data[0] === 0x89);
+    }
+}
+
+// 21. harness 自检：mismatch 必须被计为失败（防止 comparator 被改成恒真）
 {
     const savedPass = pass, savedFail = fail;
     await same('self-check/必须失败', { a: 1 }, { a: 2 }, { quiet: true });

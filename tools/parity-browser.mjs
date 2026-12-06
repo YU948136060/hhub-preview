@@ -160,6 +160,7 @@ try {
   await import('/static/js/social/preview/model3d/model3d.js');
   await import('/static/js/social/preview/model3d/model_package.js');
   await import('/static/js/social/preview/mhtml/mhtml.js');
+  await import('/static/js/social/preview/webarchive/webarchive.js');
   window.__ready = true;
 } catch (e) {
   window.__err.push(String(e && e.stack || e));
@@ -230,6 +231,10 @@ copyFileSync(path.join(HHUB, 'tests/fixtures/ebooks/sample-huff.mobi'),
     path.join(REPO, '.parity-fixtures', 'sample-huff.mobi'));
 copyFileSync(path.join(HHUB, 'tests/fixtures/mhtml/sample.mhtml'),
     path.join(REPO, '.parity-fixtures', 'sample.mhtml'));
+copyFileSync(path.join(HHUB, 'tests/fixtures/webarchive/sample.webarchive'),
+    path.join(REPO, '.parity-fixtures', 'sample.webarchive'));
+copyFileSync(path.join(HHUB, 'tests/fixtures/webarchive/sample-xml.webarchive'),
+    path.join(REPO, '.parity-fixtures', 'sample-xml.webarchive'));
 
 const MOBI_HTML = path.join(REPO, '.parity-fixtures', 'mobi.html');
 writeFileSync(MOBI_HTML, `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
@@ -306,6 +311,22 @@ const CASES = [
         hhubWait: "(() => { const f = document.querySelector('.fp-mhtml-frame'); const d = f && f.contentDocument; return !!(d && d.body && d.body.innerText.indexOf('MHTML 测试') >= 0); })()",
         previewWait: "(() => { const f = document.querySelector('#viewer .hpv-mhtml-frame'); const d = f && f.contentDocument; return !!(d && d.body && d.body.innerText.indexOf('MHTML 测试') >= 0); })()",
         kind: 'mhtml',
+    },
+    {
+        id: 'webarchive', name: 'sample.webarchive',
+        hhubFile: 'tests/fixtures/webarchive/sample.webarchive',
+        previewUrl: '/.parity-fixtures/sample.webarchive',
+        hhubWait: "(() => { const f = document.querySelector('.fp-webarchive-frame'); const d = f && f.contentDocument; return !!(d && d.body && d.body.innerText.indexOf('WebArchive 测试') >= 0 && d.querySelector('.hero')); })()",
+        previewWait: "(() => { const f = document.querySelector('#viewer .hpv-webarchive-frame'); const d = f && f.contentDocument; return !!(d && d.body && d.body.innerText.indexOf('WebArchive 测试') >= 0 && d.querySelector('.hero')); })()",
+        kind: 'webarchive',
+    },
+    {
+        id: 'webarchive-xml', name: 'sample-xml.webarchive',
+        hhubFile: 'tests/fixtures/webarchive/sample-xml.webarchive',
+        previewUrl: '/.parity-fixtures/sample-xml.webarchive',
+        hhubWait: "(() => { const f = document.querySelector('.fp-webarchive-frame'); const d = f && f.contentDocument; return !!(d && d.body && d.body.innerText.indexOf('WebArchive 测试') >= 0 && d.querySelector('.hero')); })()",
+        previewWait: "(() => { const f = document.querySelector('#viewer .hpv-webarchive-frame'); const d = f && f.contentDocument; return !!(d && d.body && d.body.innerText.indexOf('WebArchive 测试') >= 0 && d.querySelector('.hero')); })()",
+        kind: 'webarchive',
     },
     {
         id: 'pdf', name: 'sample.pdf',
@@ -451,6 +472,17 @@ for (const c of CASES) {
             mhtmlText: (() => { const f = q('.fp-mhtml-frame'); const d = f ? f.contentDocument : null; return d && d.body ? d.body.innerText.slice(0, 300) : ''; })(),
             mhtmlScripts: (() => { const f = q('.fp-mhtml-frame'); const d = f ? f.contentDocument : null; return d ? d.querySelectorAll('script').length : -1; })(),
             mhtmlImg: (() => { const f = q('.fp-mhtml-frame'); const d = f ? f.contentDocument : null; const i = d && d.querySelector('img'); return i ? i.src.slice(0, 20) : ''; })(),
+            waText: (() => { const f = q('.fp-webarchive-frame'); const d = f ? f.contentDocument : null; return d && d.body ? d.body.innerText.slice(0, 300) : ''; })(),
+            waScripts: (() => { const f = q('.fp-webarchive-frame'); const d = f ? f.contentDocument : null; return d ? d.querySelectorAll('script').length : -1; })(),
+            waImgs: (() => { const f = q('.fp-webarchive-frame'); const d = f ? f.contentDocument : null; return d ? Array.from(d.querySelectorAll('img')).map(i => i.src.slice(0, 22)) : []; })(),
+            waHero: (() => { const f = q('.fp-webarchive-frame'); const d = f ? f.contentDocument : null; const e = d && d.querySelector('.hero'); return e ? (d.defaultView.getComputedStyle(e).color || '') : ''; })(),
+            waBg: (() => { const f = q('.fp-webarchive-frame'); const d = f ? f.contentDocument : null; const e = d && d.querySelector('#wa-bg'); return e ? (d.defaultView.getComputedStyle(e).backgroundImage || '') : ''; })(),
+            waRemoteBg: (() => { const f = q('.fp-webarchive-frame'); const d = f ? f.contentDocument : null; const e = d && d.querySelector('#wa-remote-bg'); return e ? (d.defaultView.getComputedStyle(e).backgroundImage || '') : ''; })(),
+            waBadHref: (() => { const f = q('.fp-webarchive-frame'); const d = f ? f.contentDocument : null; const a = d && d.querySelector('#wa-bad'); return a ? a.hasAttribute('href') : null; })(),
+            waIframes: (() => { const f = q('.fp-webarchive-frame'); const d = f ? f.contentDocument : null; return d ? d.querySelectorAll('iframe').length : -1; })(),
+            waSubframe: (() => { const f = q('.fp-webarchive-frame'); const d = f ? f.contentDocument : null; const nf = d && d.querySelector('iframe.wa-frame'); const nd = nf && nf.contentDocument; return nd && nd.body ? nd.body.innerText.slice(0, 200) : ''; })(),
+            waPwned: (() => { const f = q('.fp-webarchive-frame'); const d = f ? f.contentDocument : null; return d && d.defaultView ? d.defaultView.__pwned : -1; })(),
+            waMeta: txt('.fp-webarchive-meta'),
         };
     `);
 
@@ -525,10 +557,38 @@ for (const c of CASES) {
             mhtmlText: (() => { const f = q('.hpv-mhtml-frame'); const d = f ? f.contentDocument : null; return d && d.body ? d.body.innerText.slice(0, 300) : ''; })(),
             mhtmlScripts: (() => { const f = q('.hpv-mhtml-frame'); const d = f ? f.contentDocument : null; return d ? d.querySelectorAll('script').length : -1; })(),
             mhtmlImg: (() => { const f = q('.hpv-mhtml-frame'); const d = f ? f.contentDocument : null; const i = d && d.querySelector('img'); return i ? i.src.slice(0, 20) : ''; })(),
+            waText: (() => { const f = q('.hpv-webarchive-frame'); const d = f ? f.contentDocument : null; return d && d.body ? d.body.innerText.slice(0, 300) : ''; })(),
+            waScripts: (() => { const f = q('.hpv-webarchive-frame'); const d = f ? f.contentDocument : null; return d ? d.querySelectorAll('script').length : -1; })(),
+            waImgs: (() => { const f = q('.hpv-webarchive-frame'); const d = f ? f.contentDocument : null; return d ? Array.from(d.querySelectorAll('img')).map(i => i.src.slice(0, 22)) : []; })(),
+            waHero: (() => { const f = q('.hpv-webarchive-frame'); const d = f ? f.contentDocument : null; const e = d && d.querySelector('.hero'); return e ? (d.defaultView.getComputedStyle(e).color || '') : ''; })(),
+            waBg: (() => { const f = q('.hpv-webarchive-frame'); const d = f ? f.contentDocument : null; const e = d && d.querySelector('#wa-bg'); return e ? (d.defaultView.getComputedStyle(e).backgroundImage || '') : ''; })(),
+            waRemoteBg: (() => { const f = q('.hpv-webarchive-frame'); const d = f ? f.contentDocument : null; const e = d && d.querySelector('#wa-remote-bg'); return e ? (d.defaultView.getComputedStyle(e).backgroundImage || '') : ''; })(),
+            waBadHref: (() => { const f = q('.hpv-webarchive-frame'); const d = f ? f.contentDocument : null; const a = d && d.querySelector('#wa-bad'); return a ? a.hasAttribute('href') : null; })(),
+            waIframes: (() => { const f = q('.hpv-webarchive-frame'); const d = f ? f.contentDocument : null; return d ? d.querySelectorAll('iframe').length : -1; })(),
+            waSubframe: (() => { const f = q('.hpv-webarchive-frame'); const d = f ? f.contentDocument : null; const nf = d && d.querySelector('iframe.wa-frame'); const nd = nf && nf.contentDocument; return nd && nd.body ? nd.body.innerText.slice(0, 200) : ''; })(),
+            waPwned: (() => { const f = q('.hpv-webarchive-frame'); const d = f ? f.contentDocument : null; return d && d.defaultView ? d.defaultView.__pwned : -1; })(),
+            waMeta: txt('.hpv-webarchive-meta'),
         };
     `);
 
-    if (c.kind === 'mhtml') {
+    if (c.kind === 'webarchive') {
+        ok(/WebArchive 测试/.test(hm.waText) && /WebArchive 测试/.test(pm.waText) && /MARKER_WA_20261206/.test(hm.waText) && /MARKER_WA_20261206/.test(pm.waText),
+            `webarchive 正文一致（HHub="${hm.waText.slice(0, 32)}" / lib="${pm.waText.slice(0, 32)}"）`);
+        ok(hm.waScripts === 0 && pm.waScripts === 0, `webarchive 两侧 script 都被移除（HHub ${hm.waScripts} / lib ${pm.waScripts}）`);
+        ok(hm.waImgs.length >= 2 && pm.waImgs.length >= 2 && hm.waImgs.every(s => /^data:image\/png/.test(s)) && pm.waImgs.every(s => /^data:image\/png/.test(s)),
+            `webarchive 内嵌图都转成 data:（HHub ${hm.waImgs.length} / lib ${pm.waImgs.length}）`);
+        ok(hm.waHero === 'rgb(18, 52, 86)' && pm.waHero === 'rgb(18, 52, 86)',
+            `webarchive 外链 CSS 生效（HHub ${hm.waHero} / lib ${pm.waHero}）`);
+        ok(/^url\(["']?data:image\/png/.test(hm.waBg) && /^url\(["']?data:image\/png/.test(pm.waBg),
+            `webarchive CSS 背景图内联（HHub ${hm.waBg.slice(0, 30)} / lib ${pm.waBg.slice(0, 30)}）`);
+        ok(hm.waRemoteBg === 'none' && pm.waRemoteBg === 'none',
+            `webarchive 远程背景被拦截（HHub ${hm.waRemoteBg} / lib ${pm.waRemoteBg}）`);
+        ok(hm.waBadHref === false && pm.waBadHref === false, 'webarchive javascript: 链接被移除');
+        ok(hm.waIframes >= 1 && pm.waIframes >= 1 && /SUBFRAME_MARKER/.test(hm.waSubframe) && /SUBFRAME_MARKER/.test(pm.waSubframe),
+            `webarchive 子框架归档已展开（HHub ${hm.waIframes} / lib ${pm.waIframes}）`);
+        ok(hm.waPwned === undefined && pm.waPwned === undefined, `webarchive 脚本未执行（HHub ${hm.waPwned} / lib ${pm.waPwned}）`);
+        ok(/plist/.test(hm.waMeta) && /plist/.test(pm.waMeta), `webarchive plist 格式在 meta 中可见（${hm.waMeta.slice(0, 40)} / ${pm.waMeta.slice(0, 40)}）`);
+    } else if (c.kind === 'mhtml') {
         ok(/MHTML 测试/.test(hm.mhtmlText) && /MHTML 测试/.test(pm.mhtmlText),
             `mhtml 正文一致（HHub="${hm.mhtmlText.slice(0, 30)}" / lib="${pm.mhtmlText.slice(0, 30)}"）`);
         ok(hm.mhtmlScripts === 0 && pm.mhtmlScripts === 0,

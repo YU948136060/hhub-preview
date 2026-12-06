@@ -69,6 +69,7 @@ export function previewKind(name, fileType, size) {   // eslint-disable-line no-
     if (ext === 'json' || ext === 'jsonc' || ext === 'json5') return { kind: 'json' };
     if (XML.has(ext)) return { kind: 'xml' };
     if (ext === 'mhtml' || ext === 'mht') return { kind: 'mhtml' };
+    if (ext === 'webarchive') return { kind: 'webarchive' };
     if (ext === 'html' || ext === 'htm') return { kind: 'html' };
     if (isCodeName(name) || CODE_EXTS.has(ext)) return { kind: 'code', code: true };
     if (TEXT.has(ext) || ft === 'text') return { kind: 'text' };

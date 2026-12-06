@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased — 2026-12-06
+
+- 新增 `webarchive`：Safari `.webarchive`（binary plist + XML plist）
+  - 主资源/子资源归一化；CSS、图片、字体按 URL 内联成 data:
+  - 子框架 `WebSubframeArchives` 递归展开（最多 2 层）
+  - HTML 在无脚本 sandbox 中渲染；脚本/iframe/object/svg/on*/危险协议移除；
+    远程背景与 `javascript:` 链接拦截
+  - 测试 **87/0**；纯解析器 parity **45/45**；浏览器层 parity **75/75**
+  - 夹具：`test/fixtures/webarchive/{sample,sample-xml}.webarchive`
+- 分类新增 `webarchive`；内置模块 30 个。
+
 ## 1.0.2 — 2026-12-05
 
 - `toPreviewRec` 支持 HHub 消息形状：`metadata_json.filename/size/file_type`、
