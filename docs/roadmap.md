@@ -7,7 +7,7 @@
 - text/code/image/json/xml/hex 六个内置模块；
 - 无构建 demo、Node 测试、GitHub Actions。
 
-## v0.2 文本与容器（2026-12-05，部分完成）
+## v0.2 文本与容器（2026-12-05，已完成）
 
 | 模块 | 状态 | 说明 |
 |---|---|---|
@@ -24,11 +24,11 @@
 
 - ✅ `subtitle`：SRT/VTT/ASS/LRC → cue 列表（2026-12-05，`src/formats/subtitle.js` + 时间轴 viewer）；
 - ✅ `geojson`：数据校验/包围盒/统计 + Canvas 渲染（2026-12-05，`src/formats/geojson.js` + map viewer）；
-- `calendar`：ICS/VCF 解析；
-- `ipynb`：Notebook JSON → 单元格模型；
-- `musicxml`：声部/小节/音符结构；
-- `fb2`：XML → 章节/图片模型；
-- `ofd`：JSZip + OFD XML 版式（可选 zip 模块）。
+- ✅ `calendar`：ICS/VCF 解析；
+- ✅ `ipynb`：Notebook JSON → 单元格模型；
+- ✅ `musicxml`：声部/小节/音符结构；
+- ✅ `fb2`：XML → 章节/图片模型；
+- ✅ `ofd`：JSZip + OFD XML 版式（可选 zip 模块）。
 
 ## v0.4 重模块（可选 peer）
 
@@ -64,3 +64,21 @@
 - 账号、权限、会话、聊天 UI；
 - 上传/下载管理；
 - 把 HHub 的全部业务代码搬进本仓库。
+
+## 当前状态（v1.0.2，2026-12-06）
+
+- `npm test` **67/0**，parity **43/43**（纯解析器），运行时 adapter **7/0**；
+- 27 个内置 viewer；HHub 仍是完整实现的事实来源；
+- 已知未迁移：Markdown 解析器本体（宿主注入）、EPUB 媒体叠加/CFI/固定布局缩放、
+  3D 的 PLY/FBX/3MF/外部整包、PDF AnnotationLayer/Snake、MOBI 进度/区域放大、MHTML。
+
+## v1.1 计划（2026-12-06）
+
+不急着发版；纯解析器 parity 已 **43/43**，下一步补**浏览器层** parity，并让 `release:check` 强制实时 parity：
+
+1. EPUB：媒体叠加（SMIL）、固定布局缩放、CFI/目录；
+2. 3D：PLY/FBX/3MF、外部贴图整包（GLTF/OBJ/FBX）；
+3. PDF：AnnotationLayer、Snake（与 HHub 行为对齐）；
+4. MOBI：进度恢复、区域放大；
+5. MHTML：MIME + Content-Location 资源内联；
+6. 每个新 parity 用例必须能在行为改动时**真的变红**（不允许 skip 当通过）。
